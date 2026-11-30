@@ -5,14 +5,12 @@ import { isUuid, type Page } from "@/schemas/common";
 import { db } from "@/server/db";
 import { InvalidInputError, NotFoundError } from "@/server/errors";
 import { recordHistory } from "@/server/services/history";
+import { illustrationFileUrl } from "@/server/services/illustration-service";
 
 // キャラクターの業務ロジック（F-02 キャラ管理、F-04 検索。API設計書 4.2 C01〜C05）。
 // すべての処理でログイン中のユーザーIDを受け取り、他ユーザーのデータは「存在しない」として扱う。
 
 type Tx = Prisma.TransactionClient;
-
-const illustrationUrl = (id: string, size: "thumb" | "display") =>
-  `/api/v1/illustrations/${id}/file?size=${size}`;
 
 // ---------- 返す形 ----------
 
@@ -61,7 +59,7 @@ const detailInclude = {
   terms: { select: { term: { select: { id: true, name: true } } } },
   illustrations: {
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    select: { id: true, kindLabel: true, caption: true },
+    select: { id: true, kindLabel: true, caption: true, updatedAt: true },
   },
   paletteColors: {
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -86,10 +84,10 @@ function toDetail(c: CharacterWithDetail): CharacterDetail {
     mainIllustrationId: c.mainIllustrationId,
     tags: c.tags.map((t) => t.tag).sort(byName),
     terms: c.terms.map((t) => t.term).sort(byName),
-    illustrations: c.illustrations.map((i) => ({
+    illustrations: c.illustrations.map(({ updatedAt, ...i }) => ({
       ...i,
-      thumbUrl: illustrationUrl(i.id, "thumb"),
-      displayUrl: illustrationUrl(i.id, "display"),
+      thumbUrl: illustrationFileUrl(i.id, "thumb", updatedAt),
+      displayUrl: illustrationFileUrl(i.id, "display", updatedAt),
     })),
     paletteColors: c.paletteColors,
     hasMannequin: c.mannequin !== null,
@@ -198,7 +196,7 @@ export async function listCharacters(
         name: true,
         species: true,
         faction: true,
-        mainIllustrationId: true,
+        mainIllustration: { select: { id: true, updatedAt: true } },
         updatedAt: true,
         tags: { select: { tag: { select: { id: true, name: true } } } },
       },
@@ -211,7 +209,9 @@ export async function listCharacters(
       name: c.name,
       species: c.species,
       faction: c.faction,
-      thumbnailUrl: c.mainIllustrationId ? illustrationUrl(c.mainIllustrationId, "thumb") : null,
+      thumbnailUrl: c.mainIllustration
+        ? illustrationFileUrl(c.mainIllustration.id, "thumb", c.mainIllustration.updatedAt)
+        : null,
       tags: c.tags.map((t) => t.tag).sort(byName),
       updatedAt: c.updatedAt,
     })),

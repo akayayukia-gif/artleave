@@ -217,6 +217,11 @@ body::after {
     border: var(--edge-w) solid var(--edge);
     box-shadow: var(--sticker-shadow);
   }
+  /* メインのイラスト：影を差し色にする */
+  .sticker-main {
+    border: var(--edge-w) solid var(--edge);
+    box-shadow: 6px 6px 0 var(--green);
+  }
   .sticker-sm {
     border: calc(var(--edge-w) * 0.7) solid var(--edge);
     box-shadow: var(--sticker-shadow-sm);

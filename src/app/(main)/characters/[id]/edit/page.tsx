@@ -56,6 +56,9 @@ async function EditForm({ params }: { params: PageProps<"/characters/[id]/edit">
           personality: c.personality ?? "",
           profile: c.profile ?? "",
           tagIds: c.tags.map((t) => t.id),
+          mainImageUrl:
+            (c.illustrations.find((i) => i.id === c.mainIllustrationId) ?? c.illustrations[0])?.displayUrl ??
+            null,
         }}
         tags={tags.map(({ id, name }) => ({ id, name }))}
         suggestions={suggestions}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { IllustrationManager } from "@/components/illustration-manager";
 import { PortraitPlaceholder } from "@/components/polaroid";
 
 // SC-11 キャラクター詳細（鑑賞モード）。図鑑の見開き1ページとして表示する（画面設計書 SC-11「本の演出」）。
@@ -21,7 +22,13 @@ export type BookCharacter = {
   mainIllustrationId: string | null;
   tags: { id: string; name: string }[];
   terms: { id: string; name: string }[];
-  illustrations: { id: string; kindLabel: string; caption: string | null; displayUrl: string }[];
+  illustrations: {
+    id: string;
+    kindLabel: string;
+    caption: string | null;
+    thumbUrl: string;
+    displayUrl: string;
+  }[];
   paletteColors: { id: string; name: string | null; hex: string; usage: string }[];
   hasMannequin: boolean;
   episodeCount: number;
@@ -53,6 +60,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
   const [leaf, setLeaf] = useState<Leaf | null>(null);
   const [intro, setIntro] = useState<"pending" | "riffle" | "done">("pending");
   const [toast, setToast] = useState<string>();
+  const [managing, setManaging] = useState(false);
   const leafRef = useRef<HTMLDivElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
@@ -188,10 +196,10 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
     }
   };
 
-  async function load(id: string): Promise<BookCharacter | null> {
+  async function load(id: string, fresh = false): Promise<BookCharacter | null> {
     const hit = cache.current.get(id);
-    if (hit) return hit;
-    const res = await fetch(`/api/v1/characters/${id}`);
+    if (hit && !fresh) return hit;
+    const res = await fetch(`/api/v1/characters/${id}`, fresh ? { cache: "no-store" } : undefined);
     if (!res.ok) return null;
     const c = (await res.json()) as BookCharacter;
     cache.current.set(id, c);
@@ -227,6 +235,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (document.querySelector("dialog[open]")) return;
       if (busy) return skip();
       if (e.key === "ArrowRight") void go(next, "forward");
       if (e.key === "ArrowLeft") void go(prev, "backward");
@@ -249,10 +258,30 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
         <Link href="/" className="text-sm text-muted hover:text-text">
           ← 図鑑へ戻る
         </Link>
-        <Link href={`/characters/${current.id}/edit`} className="btn-primary">
-          編集する
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={() => setManaging(true)} className="btn-secondary">
+            イラスト管理
+          </button>
+          <Link href={`/characters/${current.id}/edit`} className="btn-primary">
+            編集する
+          </Link>
+        </div>
       </div>
+
+      <IllustrationManager
+        characterId={current.id}
+        characterName={current.name}
+        open={managing}
+        onClose={async (changed) => {
+          setManaging(false);
+          if (!changed) return;
+          // 変更したイラストを本に反映する（めくり中でなければすぐ差し替える）
+          const c = await load(current.id, true);
+          if (!c) return;
+          setLeft((l) => (l.id === c.id ? c : l));
+          setRight((r) => (r.c.id === c.id ? { ...r, c } : r));
+        }}
+      />
 
       <fieldset
         aria-label={`${current.name}のページ`}
@@ -410,7 +439,13 @@ function Folio({ n }: { n: number }) {
 }
 
 function LeftPage({ c, no }: { c: BookCharacter; no: number }) {
-  const main = c.illustrations.find((i) => i.id === c.mainIllustrationId) ?? c.illustrations[0];
+  const ordered = [
+    ...c.illustrations.filter((i) => i.id === c.mainIllustrationId),
+    ...c.illustrations.filter((i) => i.id !== c.mainIllustrationId),
+  ];
+  const [shownId, setShownId] = useState<string | null>(null);
+  const main = ordered.find((i) => i.id === shownId) ?? ordered[0];
+  const others = ordered.filter((i) => i.id !== main?.id).slice(0, 4);
   return (
     <>
       <div className="relative mx-auto mt-4 w-[min(78%,360px)] sticker -rotate-3 bg-paper-2 p-3.5 pb-14">
@@ -419,18 +454,41 @@ function LeftPage({ c, no }: { c: BookCharacter; no: number }) {
         <div className="film-tone aspect-[4/5] overflow-hidden bg-black">
           {main ? (
             // biome-ignore lint/performance/noImgElement: ログインが必要な画像APIから読むため
-            <img src={main.displayUrl} alt={`${c.name}のイラスト`} className="h-full w-full object-cover" />
+            <img
+              key={main.id}
+              src={main.displayUrl}
+              alt={`${c.name}のイラスト（${main.kindLabel}）`}
+              className="fade-in h-full w-full object-cover"
+            />
           ) : (
             <PortraitPlaceholder seed={c.id} label={`${c.name}（イラスト未登録）`} />
           )}
         </div>
         <div className="absolute right-4 bottom-3.5 left-4 flex justify-between gap-2 font-serif">
-          <span className="truncate">{c.name}</span>
+          <span className="truncate">{main?.caption || c.name}</span>
           <span className="shrink-0 self-center font-sans text-[0.7rem] text-ink-muted">
             {main ? main.kindLabel : "イラスト未登録"}
           </span>
         </div>
       </div>
+      {others.length > 0 && (
+        <ul className="relative z-[1] -mt-4 flex justify-center gap-3 px-2" aria-label="ほかのイラスト">
+          {others.map((i, k) => (
+            <li key={i.id}>
+              <button
+                type="button"
+                onClick={() => setShownId(i.id)}
+                className="sticker-sm block w-[68px] bg-paper-2 p-1 pb-4 transition hover:-translate-y-1"
+                style={{ rotate: `${[-5, 4, -2, 6][k]}deg` }}
+                aria-label={`${i.kindLabel}${i.caption ? `「${i.caption}」` : ""}を表示`}
+              >
+                {/* biome-ignore lint/performance/noImgElement: ログインが必要な画像APIから読むため */}
+                <img src={i.thumbUrl} alt="" className="aspect-[4/5] w-full object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <Folio n={no * 2 + 10} />
     </>
   );

@@ -1,9 +1,10 @@
 import "server-only";
-import { rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { env } from "@/lib/env";
 
-// 画像ファイルの保存先（UPLOAD_DIR）を扱う。アップロード処理は F-09 で追加する。
+// 画像ファイルの保存先（UPLOAD_DIR）を扱う。
+// 置き場所は {userId}/{characterId}/{illustrationId}/ の下（方式設計書 2. 画像処理方式）。
 
 /** UPLOAD_DIR からの相対パスを絶対パスにする。UPLOAD_DIR の外を指すパスは拒否する */
 export function resolveUploadPath(relative: string): string {
@@ -29,4 +30,16 @@ export async function removeFiles(relativePaths: string[]): Promise<void> {
       }
     }),
   );
+}
+
+/** UPLOAD_DIR からの相対パスにファイルを書く（フォルダが無ければ作る） */
+export async function writeUpload(relative: string, data: Uint8Array): Promise<void> {
+  const full = resolveUploadPath(relative);
+  await mkdir(path.dirname(full), { recursive: true });
+  await writeFile(full, data);
+}
+
+/** イラスト1枚分のフォルダ（UPLOAD_DIR からの相対パス） */
+export function illustrationDir(userId: string, characterId: string, illustrationId: string): string {
+  return path.posix.join(userId, characterId, illustrationId);
 }
