@@ -2,44 +2,82 @@
 
 /*
  * デザイン：案A「フィルム写真」（Figma「コンポーネント（案A）」／画面設計書 1. デザイン方針）
- * 緑がかった机の上に、紙・ポラロイド写真・糸で図鑑を綴じる見た目。
+ * 机の上に、紙・ポラロイド写真・糸で図鑑を綴じる見た目。
+ * 標準は明るい黄色の机にポップな差し色（ピンク・水色・ミント・ラベンダー）。
  * テーマ切替（F-12）は <html data-theme="..."> の値で変数を差し替えるだけで行う。
  */
 :root,
-[data-theme="dark"] {
+[data-theme="light"] {
   /* 机（背景） */
+  --desk: #f7d81c;
+  --desk-deep: #f0bf0a;
+  --glow: #fff59a;
+  /* 紙とインク（カード・入力欄） */
+  --paper: #fffbee;
+  --paper-2: #ffffff;
+  --ink: #1a160c;
+  --ink-muted: #6e6650;
+  /* 机の上の文字・線 */
+  --text: #1a160c;
+  --text-muted: #4d4530;
+  --gold: #1a160c; /* 糸・枠線・小見出し */
+  --clip: #ff5fa8;
+  --green: #ff3d97; /* 選択中の印 */
+  --ok: #d81b72; /* 紙の上のリンク・しおり */
+  --danger: #c62828;
+  --danger-on-desk: #b71c1c;
+  /* 見出しの色ずれ・テープ・ヘッダー・本の表紙 */
+  --ab-1: rgb(255 61 151 / 0.65);
+  --ab-2: rgb(0 186 230 / 0.55);
+  --tape: rgb(255 140 196 / 0.7);
+  --header: rgb(247 216 28 / 0.85);
+  --vignette: rgb(150 90 0 / 0.18);
+  --cover-1: #1a160c;
+  --cover-2: #2e2814;
+  --cover-ink: #f7d81c;
+  --kana: #d81b72;
+  --tab-1: #fffbee;
+  --tab-2: #ffc2df;
+  --tab-3: #b8ecff;
+  --tab-4: #d9c8ff;
+  --shadow: rgb(60 40 0 / 0.28);
+  --photo-filter: saturate(1.08) contrast(1.04);
+  color-scheme: light;
+}
+
+/* ダークテーマ：深緑のフィルム写真（最初の案A。F-12 で選べるようにする） */
+[data-theme="dark"] {
   --desk: #253a33;
   --desk-deep: #15241f;
   --glow: #4d7466;
-  /* 紙とインク（カード・入力欄） */
   --paper: #ece6d8;
   --paper-2: #f6f1e6;
   --ink: #14201c;
   --ink-muted: #6b6a5f;
-  /* 机の上の文字 */
   --text: #f3efe6;
   --text-muted: #cdc8b8;
-  /* 差し色 */
   --gold: #d9c38f;
   --clip: #b9a26a;
   --green: #4fd18b;
   --ok: #1f7a4a;
   --danger: #c8483b;
   --danger-on-desk: #ff9a8f;
+  --ab-1: rgb(255 59 59 / 0.42);
+  --ab-2: rgb(40 224 208 / 0.42);
+  --tape: rgb(217 195 143 / 0.72);
+  --header: rgb(21 36 31 / 0.75);
+  --vignette: rgb(0 0 0 / 0.3);
+  --cover-1: #1d3a31;
+  --cover-2: #0f211b;
+  --cover-ink: #d9c38f;
+  --kana: #a68c4f;
+  --tab-1: #ece6d8;
+  --tab-2: #c9d8c9;
+  --tab-3: #d8cbb0;
+  --tab-4: #c8d2dc;
+  --shadow: rgb(0 0 0 / 0.5);
+  --photo-filter: saturate(0.72) contrast(1.08) hue-rotate(-8deg) sepia(0.12);
   color-scheme: dark;
-}
-
-/* ライトテーマ（F-12 で切り替えられるようにする。机を明るい木目色にする想定） */
-[data-theme="light"] {
-  --desk: #d9d2c0;
-  --desk-deep: #c4bba5;
-  --glow: #efe9da;
-  --text: #14201c;
-  --text-muted: #4f5049;
-  --gold: #8a6a24;
-  --green: #1f7a4a;
-  --danger-on-desk: #b33a32;
-  color-scheme: light;
 }
 
 @theme inline {
@@ -56,6 +94,8 @@
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --color-danger-on-desk: var(--danger-on-desk);
+  --color-header: var(--header);
+  --color-kana: var(--kana);
   /* 見出しは明朝、本文はゴシック。Noto は layout.tsx で Google Fonts から読み込む */
   --font-sans:
     "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo,
@@ -93,11 +133,11 @@ body::after {
   inset: 0;
   pointer-events: none;
   z-index: 49;
-  background: radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.3) 100%);
+  background: radial-gradient(ellipse at center, transparent 60%, var(--vignette) 100%);
 }
 
 @layer components {
-  /* 赤と青緑に少しずらした明朝の見出し */
+  /* 色を少しずらして重ねた明朝の見出し */
   .heading-film {
     font-family: var(--font-serif);
     font-weight: 700;
@@ -105,20 +145,20 @@ body::after {
     line-height: 1.15;
     text-wrap: balance;
     text-shadow:
-      -3px 0 rgb(255 59 59 / 0.42),
-      3px 1px rgb(40 224 208 / 0.42);
+      -3px 0 var(--ab-1),
+      3px 1px var(--ab-2);
   }
   .heading-film-ink {
     text-shadow:
-      -2px 0 rgb(255 59 59 / 0.3),
-      2px 1px rgb(40 224 208 / 0.3);
+      -2px 0 var(--ab-1),
+      2px 1px var(--ab-2);
   }
 
   /* 紙のカード */
   .paper-card {
     background: var(--paper);
     color: var(--ink);
-    box-shadow: 0 20px 40px rgb(0 0 0 / 0.45);
+    box-shadow: 0 20px 40px var(--shadow);
   }
 
   /* マスキングテープ */
@@ -126,7 +166,7 @@ body::after {
     position: absolute;
     width: 110px;
     height: 28px;
-    background: rgb(217 195 143 / 0.72);
+    background: var(--tape);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
   }
 
@@ -154,9 +194,9 @@ body::after {
     box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
   }
 
-  /* 写真に古いフィルムの色味をかける */
+  /* 写真の色味をテーマに合わせる（ダークでは古いフィルム風にくすませる） */
   .film-tone {
-    filter: saturate(0.72) contrast(1.08) hue-rotate(-8deg) sepia(0.12);
+    filter: var(--photo-filter);
   }
 }
 
@@ -197,7 +237,7 @@ body::after {
   z-index: -1;
   border-radius: 3px;
   background: repeating-linear-gradient(#d8d0bc 0 2px, #e4dcc8 2px 4px);
-  box-shadow: 0 32px 60px rgb(0 0 0 / 0.55);
+  box-shadow: 0 32px 60px var(--shadow);
 }
 .book-page {
   position: relative;
@@ -260,11 +300,11 @@ body::after {
   display: grid;
   place-items: center;
   text-align: center;
-  color: var(--gold);
-  background: linear-gradient(135deg, #1d3a31, #0f211b);
+  color: var(--cover-ink);
+  background: linear-gradient(135deg, var(--cover-1), var(--cover-2));
   box-shadow:
-    inset 0 0 0 10px #16302a,
-    inset 0 0 0 12px rgb(217 195 143 / 0.5);
+    inset 0 0 0 10px var(--cover-2),
+    inset 0 0 0 12px var(--cover-ink);
 }
 .book-leaf > .face.book-inside,
 .book-inside {

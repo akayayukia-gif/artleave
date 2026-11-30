@@ -31,10 +31,10 @@ export type BookCharacter = {
 
 type Tab = "profile" | "palette" | "mannequin" | "history";
 const TABS: { id: Tab; label: string; color: string }[] = [
-  { id: "profile", label: "プロフィール", color: "#ece6d8" },
-  { id: "palette", label: "カラーパレット", color: "#c9d8c9" },
-  { id: "mannequin", label: "マネキン", color: "#d8cbb0" },
-  { id: "history", label: "履歴", color: "#c8d2dc" },
+  { id: "profile", label: "プロフィール", color: "var(--tab-1)" },
+  { id: "palette", label: "カラーパレット", color: "var(--tab-2)" },
+  { id: "mannequin", label: "マネキン", color: "var(--tab-3)" },
+  { id: "history", label: "履歴", color: "var(--tab-4)" },
 ];
 const RIFFLED_KEY = "artleave-riffled";
 const RIFFLE_PAGES = ["p1", "p2", "p3", "p4", "p5", "p6"];
@@ -341,7 +341,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
           {/* しおり */}
           <span
             aria-hidden="true"
-            className="absolute -top-2.5 left-[calc(50%-64px)] z-[6] hidden h-[220px] w-[30px] bg-ok shadow-[2px_4px_6px_rgb(0_0_0/0.35)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_91%,0_100%)] min-[900px]:block"
+            className="absolute -top-2.5 left-[calc(50%-64px)] z-[6] hidden h-[220px] w-[30px] bg-ok shadow-[2px_4px_6px_var(--shadow)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_91%,0_100%)] min-[900px]:block"
           />
 
           {/* インデックスタブ（広い画面では本の右端、狭い画面では上に並べる） */}
@@ -360,7 +360,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
                   aria-selected={on}
                   onClick={() => selectTab(t.id)}
                   style={{ background: t.color }}
-                  className={`rounded-t-md px-4 py-2 font-serif text-sm tracking-wider text-ink shadow-[2px_2px_4px_rgb(0_0_0/0.3)] transition min-[900px]:h-28 min-[900px]:w-11 min-[900px]:rounded-none min-[900px]:rounded-r-md min-[900px]:px-0 min-[900px]:[writing-mode:vertical-rl] ${on ? "font-bold" : "min-[900px]:-translate-x-1.5"}`}
+                  className={`rounded-t-md px-4 py-2 font-serif text-sm tracking-wider text-ink shadow-[2px_2px_4px_var(--shadow)] transition min-[900px]:h-28 min-[900px]:w-11 min-[900px]:rounded-none min-[900px]:rounded-r-md min-[900px]:px-0 min-[900px]:[writing-mode:vertical-rl] ${on ? "font-bold" : "min-[900px]:-translate-x-1.5"}`}
                 >
                   {t.label}
                 </button>
@@ -416,7 +416,7 @@ function LeftPage({ c, no }: { c: BookCharacter; no: number }) {
   const main = c.illustrations.find((i) => i.id === c.mainIllustrationId) ?? c.illustrations[0];
   return (
     <>
-      <div className="relative mx-auto mt-4 w-[min(78%,360px)] -rotate-3 bg-paper-2 p-3.5 pb-14 shadow-[0_14px_30px_rgb(0_0_0/0.35)]">
+      <div className="relative mx-auto mt-4 w-[min(78%,360px)] -rotate-3 bg-paper-2 p-3.5 pb-14 shadow-[0_14px_30px_var(--shadow)]">
         <span className="tape -top-3 left-[18%] rotate-[8deg]" />
         <span className="tape -top-3 right-[12%] -rotate-[10deg]" />
         <div className="film-tone aspect-[4/5] overflow-hidden bg-black">
@@ -460,9 +460,7 @@ function RightPage({
       </p>
       <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 className="heading-film heading-film-ink text-[clamp(2.2rem,4vw,3.4rem)] text-ink">{c.name}</h2>
-        {c.nameKana && (
-          <span className="font-serif text-lg tracking-widest text-[#a68c4f]">{c.nameKana}</span>
-        )}
+        {c.nameKana && <span className="font-serif text-lg tracking-widest text-kana">{c.nameKana}</span>}
       </div>
       {meta && <p className="text-sm tracking-wide text-ink-muted">{meta}</p>}
       {c.tags.length > 0 && (

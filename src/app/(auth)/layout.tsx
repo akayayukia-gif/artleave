@@ -36,7 +36,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           viewBox="0 0 1440 900"
           preserveAspectRatio="none"
         >
-          <g stroke="#d9c38f" fill="none" opacity=".7">
+          <g stroke="currentColor" fill="none" opacity=".55">
             <path d="M-20 380 C400 300 900 180 1460 60" strokeWidth="2" />
             <path d="M-20 392 C420 312 900 196 1460 74" strokeWidth="1" />
             <path d="M-20 620 C500 660 900 760 1460 880" strokeWidth="2" />
@@ -46,7 +46,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         {PHOTOS.map((p) => (
           <div
             key={p.className}
-            className={`absolute bg-paper p-3 pb-12 shadow-[0_18px_40px_rgb(0_0_0/0.55)] ${p.className}`}
+            className={`absolute bg-paper p-3 pb-12 shadow-[0_18px_40px_var(--shadow)] ${p.className}`}
           >
             <div className="film-tone relative h-full w-full">
               <Image src={p.src} alt="" fill sizes="40vw" className="object-cover" />
@@ -62,7 +62,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
             <span className="block whitespace-nowrap">創った全てを、</span>
             <span className="block whitespace-nowrap">
               　ここに
-              <span className="bg-linear-to-b from-[#a6f0b4] to-[#1f9b52] bg-clip-text text-transparent">
+              <span className="bg-linear-to-b from-[#ff8cc4] to-[#d81b72] bg-clip-text text-transparent">
                 綴
               </span>
               じる。

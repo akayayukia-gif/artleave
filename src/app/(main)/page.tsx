@@ -229,8 +229,8 @@ async function Zukan({ searchParams }: { searchParams: PageProps<"/">["searchPar
 function EmptyAlbum() {
   return (
     <div className="mx-auto mt-14 flex max-w-xl flex-col items-center text-center">
-      <div className="w-56 rotate-2 bg-paper p-3 pb-14 shadow-[0_16px_30px_rgb(0_0_0/0.5)]">
-        <div className="aspect-[4/5] bg-linear-to-br from-[#3d4a44] via-[#5b6e64] to-[#8fa597]" />
+      <div className="w-56 rotate-2 bg-paper p-3 pb-14 shadow-[0_16px_30px_var(--shadow)]">
+        <div className="aspect-[4/5] bg-linear-to-br from-[#ffd0e6] via-[#fff3a8] to-[#c3f0ff]" />
         <p className="mt-3 text-left font-serif text-ink-muted">No.001 ── ？？？</p>
       </div>
       <p className="mt-8 font-serif text-xl">最初のキャラは、まだ写っていない。</p>

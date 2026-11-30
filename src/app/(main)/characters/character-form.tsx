@@ -43,7 +43,7 @@ export function CharacterForm({
   return (
     <div className="grid items-start gap-10 py-6 pb-20 lg:grid-cols-[300px_1fr]">
       <div className="flex flex-col gap-5 lg:sticky lg:top-24">
-        <div className="relative w-full max-w-[300px] -rotate-2 bg-paper p-3 pb-12 shadow-[0_16px_30px_rgb(0_0_0/0.5)]">
+        <div className="relative w-full max-w-[300px] -rotate-2 bg-paper p-3 pb-12 shadow-[0_16px_30px_var(--shadow)]">
           <span className="hung-clip" />
           <div className="film-tone aspect-[4/5] overflow-hidden">
             <PortraitPlaceholder seed={initial.id ?? "new"} label="イラスト未登録" />
