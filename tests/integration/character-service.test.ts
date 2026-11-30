@@ -234,6 +234,14 @@ describe.skipIf(!hasDb)("character-service・tag-service（DB使用）", async (
       expect(new Set([...p1.items, ...p2.items].map((c) => c.id)).size).toBe(4);
     });
 
+    it("番号とページ送りは登録順、入力候補は今までの種族・陣営（重複なし）", async () => {
+      const order = await chars.listCharacterOrder(userB);
+      expect(order.map((o) => o.name)).toEqual(["リリア", "ガイ", "ミナ", "リリィ"]);
+      const sug = await chars.listCharacterSuggestions(userB);
+      expect(sug.species.sort()).toEqual(["エルフ", "人間"].sort());
+      expect(sug.factions.sort()).toEqual(["王都", "白銀騎士団"].sort());
+    });
+
     it("一覧にはタグの名前とサムネイルのURL（未設定なら null）が入る", async () => {
       const [lilia] = (await list(userB, { q: "リリア" })).items;
       expect(lilia.tags.map((t) => t.name).sort()).toEqual(["検索-主人公", "検索-騎士団"].sort());

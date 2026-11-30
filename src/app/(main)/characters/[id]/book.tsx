@@ -1,0 +1,567 @@
+"use client";
+
+import Link from "next/link";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PortraitPlaceholder } from "@/components/polaroid";
+
+// SC-11 キャラクター詳細（鑑賞モード）。図鑑の見開き1ページとして表示する（画面設計書 SC-11「本の演出」）。
+// - 初めて開くとき（タブを閉じるまでに1回）：表紙が開き、ページがパラパラめくれてから止まる
+// - 前後のキャラ・インデックスの切り替え：ページがめくれる（左右キー・スワイプも可）
+// - 演出中にクリック・キー操作をするとすぐ終わる。動きを減らす設定と狭い画面では、めくらずに切り替える
+
+export type BookCharacter = {
+  id: string;
+  name: string;
+  nameKana: string | null;
+  personality: string | null;
+  age: string | null;
+  species: string | null;
+  faction: string | null;
+  profile: string | null;
+  mainIllustrationId: string | null;
+  tags: { id: string; name: string }[];
+  terms: { id: string; name: string }[];
+  illustrations: { id: string; kindLabel: string; caption: string | null; displayUrl: string }[];
+  paletteColors: { id: string; name: string | null; hex: string; usage: string }[];
+  hasMannequin: boolean;
+  episodeCount: number;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+};
+
+type Tab = "profile" | "palette" | "mannequin" | "history";
+const TABS: { id: Tab; label: string; color: string }[] = [
+  { id: "profile", label: "プロフィール", color: "#ece6d8" },
+  { id: "palette", label: "カラーパレット", color: "#c9d8c9" },
+  { id: "mannequin", label: "マネキン", color: "#d8cbb0" },
+  { id: "history", label: "履歴", color: "#c8d2dc" },
+];
+const RIFFLED_KEY = "artleave-riffled";
+const RIFFLE_PAGES = ["p1", "p2", "p3", "p4", "p5", "p6"];
+
+/** めくる演出をしてよいか（動きを減らす設定でなく、見開きで表示できる幅がある） */
+const animatedEnough = () =>
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+  window.matchMedia("(min-width: 900px)").matches;
+const FLIP_MS = 680;
+
+type Leaf = { dir: "forward" | "backward"; front: ReactNode; back: ReactNode; done: () => void };
+
+export function Book({ initial, order }: { initial: BookCharacter; order: { id: string; name: string }[] }) {
+  const [left, setLeft] = useState(initial);
+  const [right, setRight] = useState<{ c: BookCharacter; tab: Tab }>({ c: initial, tab: "profile" });
+  const [leaf, setLeaf] = useState<Leaf | null>(null);
+  const [intro, setIntro] = useState<"pending" | "riffle" | "done">("pending");
+  const [toast, setToast] = useState<string>();
+  const leafRef = useRef<HTMLDivElement>(null);
+  const bookRef = useRef<HTMLDivElement>(null);
+  const running = useRef<Animation[]>([]);
+  const cache = useRef(new Map<string, BookCharacter>([[initial.id, initial]]));
+
+  const current = right.c;
+  const index = order.findIndex((o) => o.id === current.id);
+  const prev = index > 0 ? order[index - 1] : undefined;
+  const next = index >= 0 && index < order.length - 1 ? order[index + 1] : undefined;
+  const noOf = (c: BookCharacter) => Math.max(1, order.findIndex((o) => o.id === c.id) + 1);
+
+  // 初めて開くときの演出を決める
+  useEffect(() => {
+    let riffle = false;
+    try {
+      riffle = animatedEnough() && !sessionStorage.getItem(RIFFLED_KEY);
+      if (riffle) sessionStorage.setItem(RIFFLED_KEY, "1");
+    } catch {
+      // 保存できない環境では毎回軽く開くだけにする
+    }
+    setIntro(riffle ? "riffle" : "done");
+    if (!riffle && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      bookRef.current?.animate(
+        [
+          { opacity: 0, transform: "translateY(10px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 320, easing: "ease-out" },
+      );
+    }
+  }, []);
+
+  // 表紙 → 白紙のページ6枚 → そのキャラの左ページ、の順にめくる
+  useLayoutEffect(() => {
+    if (intro !== "riffle" || !bookRef.current) return;
+    const leaves = [...bookRef.current.querySelectorAll<HTMLElement>("[data-riffle]")];
+    const anims: Animation[] = [];
+    const timers: number[] = [];
+    anims.push(
+      bookRef.current.animate(
+        [
+          { opacity: 0, transform: "translateY(16px) scale(.98)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 260, easing: "ease-out" },
+      ),
+    );
+    leaves.forEach((el, i) => {
+      const delay = i === 0 ? 220 : 480 + (i - 1) * 60;
+      const dur = i === 0 ? 420 : 330;
+      el.style.zIndex = String(40 - i);
+      anims.push(
+        el.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }], {
+          duration: dur,
+          delay,
+          easing: "cubic-bezier(.5,.1,.3,1)",
+          fill: "forwards",
+        }),
+      );
+      // 90度を越えたら、左側に積み重なる順に入れ替える
+      timers.push(window.setTimeout(() => (el.style.zIndex = String(21 + i)), delay + dur / 2));
+    });
+    running.current = anims;
+    Promise.all(anims.map((a) => a.finished.catch(() => undefined))).then(() => {
+      for (const t of timers) clearTimeout(t);
+      running.current = [];
+      setIntro("done");
+    });
+    return () => {
+      for (const t of timers) clearTimeout(t);
+    };
+  }, [intro]);
+
+  // ページをめくるアニメーション
+  useLayoutEffect(() => {
+    if (!leaf || !leafRef.current) return;
+    const el = leafRef.current;
+    const deg = leaf.dir === "forward" ? -180 : 180;
+    const a = el.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${deg}deg)` }], {
+      duration: FLIP_MS,
+      easing: "cubic-bezier(.45,.05,.3,1)",
+      fill: "forwards",
+    });
+    const shades = [...el.querySelectorAll<HTMLElement>(".shade")].map((s) =>
+      s.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: FLIP_MS }),
+    );
+    running.current = [a, ...shades];
+    a.finished
+      .catch(() => undefined)
+      .then(() => {
+        running.current = [];
+        leaf.done();
+      });
+  }, [leaf]);
+
+  const busy = intro !== "done" || leaf !== null;
+  const skip = useCallback(() => {
+    for (const a of running.current) a.finish();
+  }, []);
+
+  /** 右（次へ）または左（前へ）にめくって、新しい内容を表示する */
+  const turn = (dir: "forward" | "backward", c: BookCharacter, tab: Tab) => {
+    if (!animatedEnough()) {
+      setLeft(c);
+      setRight({ c, tab });
+      bookRef.current?.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 200 });
+      return;
+    }
+    if (dir === "forward") {
+      const from = right;
+      setRight({ c, tab });
+      setLeaf({
+        dir,
+        front: <RightPage c={from.c} tab={from.tab} no={noOf(from.c)} />,
+        back: <LeftPage c={c} no={noOf(c)} />,
+        done: () => {
+          setLeft(c);
+          setLeaf(null);
+        },
+      });
+    } else {
+      const from = left;
+      setLeft(c);
+      setLeaf({
+        dir,
+        front: <LeftPage c={from} no={noOf(from)} />,
+        back: <RightPage c={c} tab={tab} no={noOf(c)} />,
+        done: () => {
+          setRight({ c, tab });
+          setLeaf(null);
+        },
+      });
+    }
+  };
+
+  async function load(id: string): Promise<BookCharacter | null> {
+    const hit = cache.current.get(id);
+    if (hit) return hit;
+    const res = await fetch(`/api/v1/characters/${id}`);
+    if (!res.ok) return null;
+    const c = (await res.json()) as BookCharacter;
+    cache.current.set(id, c);
+    return c;
+  }
+
+  // 前後のキャラを先に読み込んでおき、めくるときに待たせない
+  useEffect(() => {
+    for (const o of [prev, next]) if (o) void load(o.id);
+  });
+
+  const go = async (target: { id: string } | undefined, dir: "forward" | "backward") => {
+    if (!target || busy) return;
+    const c = await load(target.id);
+    if (!c) {
+      setToast("ページを開けませんでした。図鑑から開き直してください");
+      return;
+    }
+    window.history.replaceState(null, "", `/characters/${c.id}`);
+    turn(dir, c, right.tab);
+  };
+
+  const selectTab = (tab: Tab) => {
+    if (busy || tab === right.tab) return;
+    const dir =
+      TABS.findIndex((t) => t.id === tab) > TABS.findIndex((t) => t.id === right.tab)
+        ? "forward"
+        : "backward";
+    turn(dir, current, tab);
+  };
+
+  // 左右キーでページ送り。演出中は何かキーを押すと終わる
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (busy) return skip();
+      if (e.key === "ArrowRight") void go(next, "forward");
+      if (e.key === "ArrowLeft") void go(prev, "backward");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(undefined), 2200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const touchX = useRef<number | null>(null);
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-6 pb-2">
+        <Link href="/" className="text-sm text-muted hover:text-text">
+          ← 図鑑へ戻る
+        </Link>
+        <Link
+          href={`/characters/${current.id}/edit`}
+          className="border border-paper/55 px-5 py-2.5 text-sm text-text transition hover:bg-paper/10"
+        >
+          編集する
+        </Link>
+      </div>
+
+      <fieldset
+        aria-label={`${current.name}のページ`}
+        className="book-stage m-0 min-w-0 border-0 p-0 py-4 lg:mr-12"
+        onKeyDownCapture={() => busy && skip()}
+        onClickCapture={(e) => {
+          if (busy) {
+            e.stopPropagation();
+            skip();
+          }
+        }}
+        onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
+        onTouchEnd={(e) => {
+          const x0 = touchX.current;
+          touchX.current = null;
+          const x1 = e.changedTouches[0]?.clientX;
+          if (x0 == null || x1 == null || Math.abs(x1 - x0) < 60) return;
+          void (x1 < x0 ? go(next, "forward") : go(prev, "backward"));
+        }}
+      >
+        <div
+          ref={bookRef}
+          className={`book mx-auto max-w-[1180px] ${intro === "pending" ? "book-pending" : ""}`}
+        >
+          <div
+            className="book-page is-left"
+            style={intro === "riffle" ? { visibility: "hidden" } : undefined}
+          >
+            <LeftPage c={left} no={noOf(left)} />
+          </div>
+          <div className="book-page is-right">
+            <RightPage c={right.c} tab={right.tab} no={noOf(right.c)} onCopy={setToast} />
+          </div>
+
+          {intro === "riffle" && (
+            <>
+              <div data-riffle className="book-leaf is-forward" aria-hidden="true">
+                <div className="face book-cover">
+                  <div>
+                    <p className="font-serif text-4xl font-bold tracking-widest">Artリーブ</p>
+                    <p className="mt-3 text-xs tracking-[0.5em]">CHARACTER ALBUM</p>
+                  </div>
+                </div>
+                <div className="face back book-inside" />
+              </div>
+              {RIFFLE_PAGES.map((key, i) => (
+                // 白紙のページ。最後の1枚の裏が、そのキャラの左ページになる
+                <div key={key} data-riffle className="book-leaf is-forward" aria-hidden="true">
+                  <div className="face" />
+                  <div className="face back">
+                    {i === 5 && (
+                      <div className="book-page is-left">
+                        <LeftPage c={left} no={noOf(left)} />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+
+          {leaf && (
+            <div
+              ref={leafRef}
+              className={`book-leaf ${leaf.dir === "forward" ? "is-forward" : "is-backward"}`}
+              aria-hidden="true"
+            >
+              <div className="face">
+                <div className={`book-page ${leaf.dir === "forward" ? "is-right" : "is-left"}`}>
+                  {leaf.front}
+                </div>
+                <span className="shade" />
+              </div>
+              <div className="face back">
+                <div className={`book-page ${leaf.dir === "forward" ? "is-left" : "is-right"}`}>
+                  {leaf.back}
+                </div>
+                <span className="shade" />
+              </div>
+            </div>
+          )}
+
+          {/* しおり */}
+          <span
+            aria-hidden="true"
+            className="absolute -top-2.5 left-[calc(50%-64px)] z-[6] hidden h-[220px] w-[30px] bg-ok shadow-[2px_4px_6px_rgb(0_0_0/0.35)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_91%,0_100%)] min-[900px]:block"
+          />
+
+          {/* インデックスタブ（広い画面では本の右端、狭い画面では上に並べる） */}
+          <div
+            role="tablist"
+            aria-label="ページ"
+            className="order-first flex flex-wrap gap-1.5 min-[900px]:absolute min-[900px]:top-10 min-[900px]:-right-11 min-[900px]:z-[4] min-[900px]:flex-col min-[900px]:gap-2"
+          >
+            {TABS.map((t) => {
+              const on = right.tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => selectTab(t.id)}
+                  style={{ background: t.color }}
+                  className={`rounded-t-md px-4 py-2 font-serif text-sm tracking-wider text-ink shadow-[2px_2px_4px_rgb(0_0_0/0.3)] transition min-[900px]:h-28 min-[900px]:w-11 min-[900px]:rounded-none min-[900px]:rounded-r-md min-[900px]:px-0 min-[900px]:[writing-mode:vertical-rl] ${on ? "font-bold" : "min-[900px]:-translate-x-1.5"}`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </fieldset>
+
+      <nav
+        className="mx-auto flex max-w-[1180px] justify-between gap-3 pt-2 pb-16 font-serif text-sm lg:mr-12"
+        aria-label="ページ送り"
+      >
+        <button
+          type="button"
+          onClick={() => go(prev, "backward")}
+          disabled={!prev}
+          className="text-muted hover:text-text disabled:invisible"
+        >
+          ‹ 前のキャラ　{prev?.name}
+        </button>
+        <button
+          type="button"
+          onClick={() => go(next, "forward")}
+          disabled={!next}
+          className="text-muted hover:text-text disabled:invisible"
+        >
+          次のキャラ　{next?.name} ›
+        </button>
+      </nav>
+
+      <output
+        aria-live="polite"
+        className={`fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 bg-ink px-4 py-2.5 text-sm text-paper shadow-lg transition ${toast ? "opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`}
+      >
+        {toast}
+      </output>
+    </>
+  );
+}
+
+// ---------- ページの中身 ----------
+
+function Folio({ n }: { n: number }) {
+  return (
+    <div className="absolute right-0 bottom-4 left-0 text-center font-serif text-xs tracking-[0.3em] text-ink-muted">
+      — {n} —
+    </div>
+  );
+}
+
+function LeftPage({ c, no }: { c: BookCharacter; no: number }) {
+  const main = c.illustrations.find((i) => i.id === c.mainIllustrationId) ?? c.illustrations[0];
+  return (
+    <>
+      <div className="relative mx-auto mt-4 w-[min(78%,360px)] -rotate-3 bg-paper-2 p-3.5 pb-14 shadow-[0_14px_30px_rgb(0_0_0/0.35)]">
+        <span className="tape -top-3 left-[18%] rotate-[8deg]" />
+        <span className="tape -top-3 right-[12%] -rotate-[10deg]" />
+        <div className="film-tone aspect-[4/5] overflow-hidden bg-black">
+          {main ? (
+            // biome-ignore lint/performance/noImgElement: ログインが必要な画像APIから読むため
+            <img src={main.displayUrl} alt={`${c.name}のイラスト`} className="h-full w-full object-cover" />
+          ) : (
+            <PortraitPlaceholder seed={c.id} label={`${c.name}（イラスト未登録）`} />
+          )}
+        </div>
+        <div className="absolute right-4 bottom-3.5 left-4 flex justify-between gap-2 font-serif">
+          <span className="truncate">{c.name}</span>
+          <span className="shrink-0 self-center font-sans text-[0.7rem] text-ink-muted">
+            {main ? main.kindLabel : "イラスト未登録"}
+          </span>
+        </div>
+      </div>
+      <Folio n={no * 2 + 10} />
+    </>
+  );
+}
+
+function RightPage({
+  c,
+  tab,
+  no,
+  onCopy,
+}: {
+  c: BookCharacter;
+  tab: Tab;
+  no: number;
+  onCopy?: (message: string) => void;
+}) {
+  const meta = [c.species, c.faction, c.age && (/\d$/.test(c.age) ? `${c.age}歳` : c.age)]
+    .filter(Boolean)
+    .join(" ／ ");
+  return (
+    <>
+      <p className="text-[0.7rem] tracking-[0.3em] text-ink-muted">
+        CHARACTER FILE&nbsp;&nbsp;No.{String(no).padStart(3, "0")}
+      </p>
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h2 className="heading-film heading-film-ink text-[clamp(2.2rem,4vw,3.4rem)] text-ink">{c.name}</h2>
+        {c.nameKana && (
+          <span className="font-serif text-lg tracking-widest text-[#a68c4f]">{c.nameKana}</span>
+        )}
+      </div>
+      {meta && <p className="text-sm tracking-wide text-ink-muted">{meta}</p>}
+      {c.tags.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {c.tags.map((t, i) => (
+            <Link
+              key={t.id}
+              href={`/?tags=${t.id}`}
+              className="border border-ink/20 bg-paper px-2.5 py-0.5 text-xs font-medium hover:border-ink"
+              style={{ rotate: `${[1, -1, 0.6, -1.2][i % 4]}deg` }}
+            >
+              #{t.name}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {tab === "profile" && (
+        <>
+          {c.personality && <Section title="性格">{c.personality}</Section>}
+          {c.profile && <Section title="プロフィール">{c.profile}</Section>}
+          {!c.personality && !c.profile && (
+            <Section title="プロフィール">
+              <span className="text-ink-muted">
+                まだ書かれていません。「編集する」から性格やプロフィールを書き足せます。
+              </span>
+            </Section>
+          )}
+          {c.terms.length > 0 && (
+            <Section title="関連用語">
+              <span className="font-sans text-sm">{c.terms.map((t) => t.name).join("、")}</span>
+            </Section>
+          )}
+        </>
+      )}
+
+      {tab === "palette" && (
+        <Section title="カラーパレット">
+          {c.paletteColors.length === 0 ? (
+            <span className="text-ink-muted">
+              まだ色が登録されていません（カラーパレット F-08 で追加予定）。
+            </span>
+          ) : (
+            <span className="flex flex-wrap gap-3.5 pt-1">
+              {c.paletteColors.map((p, i) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(p.hex).then(
+                      () => onCopy?.(`${p.hex}（${p.name ?? p.usage}）をコピーしました`),
+                      () => onCopy?.(`${p.hex}（${p.name ?? p.usage}）`),
+                    );
+                  }}
+                  className="bg-paper-2 p-1.5 pb-2 text-left shadow-[0_4px_8px_rgb(0_0_0/0.18)] transition hover:-translate-y-0.5"
+                  style={{ rotate: `${[1.5, -1.5, 1, -2][i % 4]}deg` }}
+                >
+                  <span className="block h-14 w-16" style={{ background: p.hex }} />
+                  <span className="mt-1.5 block font-serif text-xs">{p.name ?? p.usage}</span>
+                  <code className="text-[0.65rem] text-ink-muted">{p.hex}</code>
+                </button>
+              ))}
+            </span>
+          )}
+        </Section>
+      )}
+
+      {tab === "mannequin" && (
+        <Section title="マネキン">
+          <span className="text-ink-muted">
+            {c.hasMannequin
+              ? "マネキンが作られています（表示は F-11 で追加予定）。"
+              : "まだマネキンが作られていません（F-11 で作成予定）。"}
+          </span>
+        </Section>
+      )}
+
+      {tab === "history" && (
+        <Section title="履歴">
+          <span className="font-sans text-sm leading-loose">
+            登録日：{new Date(c.createdAt).toLocaleString("ja-JP", { dateStyle: "long", timeStyle: "short" })}
+            <br />
+            最終更新：
+            {new Date(c.updatedAt).toLocaleString("ja-JP", { dateStyle: "long", timeStyle: "short" })}
+            <br />
+            <span className="text-ink-muted">変更の一覧と差分は、変更履歴（F-13）で表示予定です。</span>
+          </span>
+        </Section>
+      )}
+      <Folio n={no * 2 + 11} />
+    </>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-5 border-t border-ink/20 pt-4">
+      <h3 className="mb-1.5 font-serif text-[0.95rem] font-semibold tracking-[0.24em]">{title}</h3>
+      <p className="font-serif text-[0.95rem] leading-loose whitespace-pre-wrap">{children}</p>
+    </section>
+  );
+}
