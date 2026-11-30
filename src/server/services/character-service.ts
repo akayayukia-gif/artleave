@@ -378,3 +378,25 @@ export async function deleteCharacter(userId: string, id: string): Promise<{ fil
     return { filePaths: illustrations.flatMap((i) => [i.originalPath, i.displayPath, i.thumbPath]) };
   });
 }
+
+/** 図鑑の番号（No.）とページ送りに使う並び。登録した順 */
+export async function listCharacterOrder(userId: string): Promise<{ id: string; name: string }[]> {
+  return db.character.findMany({
+    where: { userId },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true, name: true },
+  });
+}
+
+/** 入力欄の候補（表記ゆれを防ぐため、今までに入力した種族・陣営を出す） */
+export async function listCharacterSuggestions(
+  userId: string,
+): Promise<{ species: string[]; factions: string[] }> {
+  const rows = await db.character.findMany({
+    where: { userId },
+    select: { species: true, faction: true },
+  });
+  const uniq = (xs: (string | null)[]) =>
+    [...new Set(xs.filter((x): x is string => Boolean(x)))].sort((a, b) => a.localeCompare(b, "ja"));
+  return { species: uniq(rows.map((r) => r.species)), factions: uniq(rows.map((r) => r.faction)) };
+}

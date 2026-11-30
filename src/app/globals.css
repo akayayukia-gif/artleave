@@ -179,3 +179,116 @@ body::after {
     animation: none;
   }
 }
+
+/* ===== キャラ詳細の本（SC-11、Figma「案A／キャラ詳細（本）」） ===== */
+.book-stage {
+  perspective: 2600px;
+}
+.book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+/* ページの厚み */
+.book::before {
+  content: "";
+  position: absolute;
+  inset: 4px -7px -7px -7px;
+  z-index: -1;
+  border-radius: 3px;
+  background: repeating-linear-gradient(#d8d0bc 0 2px, #e4dcc8 2px 4px);
+  box-shadow: 0 32px 60px rgb(0 0 0 / 0.55);
+}
+.book-page {
+  position: relative;
+  overflow: hidden;
+  min-height: 640px;
+  padding: 44px 48px 56px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.book-page.is-left {
+  background: linear-gradient(to right, var(--paper) 80%, #d9d1bf 100%);
+}
+.book-page.is-right {
+  background:
+    linear-gradient(to left, var(--paper) 80%, #d9d1bf 100%),
+    repeating-linear-gradient(transparent 0 33px, rgb(20 32 28 / 0.05) 33px 34px);
+  background-blend-mode: multiply;
+}
+/* めくれるページ */
+.book-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 5;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.book-leaf.is-forward {
+  left: 50%;
+  transform-origin: left center;
+}
+.book-leaf.is-backward {
+  left: 0;
+  transform-origin: right center;
+}
+.book-leaf > .face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: var(--paper);
+}
+.book-leaf > .face.back {
+  transform: rotateY(180deg);
+}
+.book-leaf > .face > .book-page {
+  height: 100%;
+  min-height: 0;
+}
+.book-leaf .shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.28), transparent 40%);
+}
+.book-leaf > .face.book-cover,
+.book-cover {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--gold);
+  background: linear-gradient(135deg, #1d3a31, #0f211b);
+  box-shadow:
+    inset 0 0 0 10px #16302a,
+    inset 0 0 0 12px rgb(217 195 143 / 0.5);
+}
+.book-leaf > .face.book-inside,
+.book-inside {
+  background: repeating-linear-gradient(45deg, #c9bfa6 0 6px, #d4cab2 6px 12px);
+}
+/* 初めて開く演出が決まるまで隠す。スクリプトが動かない場合も1.5秒後には表示する */
+@keyframes book-reveal {
+  to {
+    opacity: 1;
+  }
+}
+.book-pending {
+  opacity: 0;
+  animation: book-reveal 0s 1.5s forwards;
+}
+@media (max-width: 899px) {
+  .book {
+    grid-template-columns: 1fr;
+  }
+  .book::before {
+    display: none;
+  }
+  .book-page {
+    min-height: 0;
+    padding: 28px 22px 48px;
+  }
+}
