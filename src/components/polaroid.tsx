@@ -1,12 +1,12 @@
 // ポラロイド写真（Figma「案A/CharacterCard」）。イラストがまだ無いキャラは、色のグラデーションと人影で仮置きする。
 
 const PALETTES = [
-  ["#1b3b52", "#5d8fb0", "#e9e1b0"],
-  ["#3a1e1a", "#8a4a32", "#e9c88a"],
-  ["#0e2a26", "#2f7a62", "#d8d070"],
-  ["#0a0a12", "#2a2240", "#8a7fb0"],
-  ["#2a1a2a", "#7a4a6a", "#e9c0c8"],
-  ["#0b1418", "#24485a", "#9fc0c8"],
+  ["#ff9ccb", "#ffd0e6", "#fff3a8"],
+  ["#7fd8f5", "#c3f0ff", "#fff8c9"],
+  ["#b9a4ff", "#e2d8ff", "#ffe3f1"],
+  ["#7fe3c0", "#c8f7e6", "#fff6b0"],
+  ["#ffb36b", "#ffd9b0", "#fff2c2"],
+  ["#ff7aa8", "#b9a4ff", "#9fe6ff"],
 ] as const;
 
 /** 同じキャラにはいつも同じ色が付くよう、IDから色を選ぶ */
@@ -35,8 +35,8 @@ export function PortraitPlaceholder({ seed, label }: { seed: string; label: stri
         </linearGradient>
       </defs>
       <rect width="200" height="250" fill={`url(#${id})`} />
-      <circle cx="100" cy="104" r="30" fill="#000" opacity=".5" />
-      <path d="M40 250 C44 176 74 152 100 152 C126 152 156 176 160 250Z" fill="#000" opacity=".5" />
+      <circle cx="100" cy="104" r="30" fill="#1a160c" opacity=".55" />
+      <path d="M40 250 C44 176 74 152 100 152 C126 152 156 176 160 250Z" fill="#1a160c" opacity=".55" />
     </svg>
   );
 }
@@ -55,7 +55,7 @@ export function Polaroid({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="bg-paper px-2.5 pt-2.5 text-ink shadow-[0_16px_30px_rgb(0_0_0/0.5)]">
+    <div className="sticker bg-paper px-2.5 pt-2.5 text-ink">
       <div className="film-tone aspect-[4/5] overflow-hidden bg-black">
         {imageUrl ? (
           // 認証つきの画像APIから読むため next/image の最適化は使わない

@@ -40,11 +40,7 @@ export function Field({
 
 export function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="w-full bg-ink px-4 py-3.5 text-sm font-bold tracking-widest text-paper transition hover:-translate-y-px disabled:translate-y-0 disabled:opacity-60"
-    >
+    <button type="submit" disabled={pending} className="btn-primary w-full py-3.5">
       {pending ? "処理中…" : children}
     </button>
   );

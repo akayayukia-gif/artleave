@@ -6,19 +6,19 @@ import Image from "next/image";
 const PHOTOS = [
   {
     src: "/photos/trees.jpg",
-    className: "left-[-4%] top-[58%] h-[24vw] w-[30vw] rotate-[9deg] blur-[5px] opacity-75",
+    className: "left-[-4%] top-[58%] h-[24vw] w-[30vw] rotate-[9deg] opacity-90",
   },
   {
     src: "/photos/town.jpg",
-    className: "right-[-3%] top-[-6%] h-[22vw] w-[25vw] -rotate-[11deg] blur-[5px] opacity-75",
+    className: "right-[-3%] top-[-6%] h-[22vw] w-[25vw] -rotate-[11deg] opacity-90",
   },
   {
     src: "/photos/beach.jpg",
-    className: "right-[2%] top-[64%] h-[18vw] w-[21vw] rotate-6 blur-[5px] opacity-75",
+    className: "right-[2%] top-[64%] h-[18vw] w-[21vw] rotate-6 opacity-90",
   },
   {
     src: "/photos/beach.jpg",
-    className: "left-[8%] top-[-8%] h-[20vw] w-[23vw] -rotate-6 blur-[5px] opacity-75",
+    className: "left-[8%] top-[-8%] h-[20vw] w-[23vw] -rotate-6 opacity-90",
   },
   {
     src: "/photos/railing.jpg",
@@ -36,7 +36,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           viewBox="0 0 1440 900"
           preserveAspectRatio="none"
         >
-          <g stroke="#d9c38f" fill="none" opacity=".7">
+          <g stroke="currentColor" fill="none" opacity=".55">
             <path d="M-20 380 C400 300 900 180 1460 60" strokeWidth="2" />
             <path d="M-20 392 C420 312 900 196 1460 74" strokeWidth="1" />
             <path d="M-20 620 C500 660 900 760 1460 880" strokeWidth="2" />
@@ -44,10 +44,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           </g>
         </svg>
         {PHOTOS.map((p) => (
-          <div
-            key={p.className}
-            className={`absolute bg-paper p-3 pb-12 shadow-[0_18px_40px_rgb(0_0_0/0.55)] ${p.className}`}
-          >
+          <div key={p.className} className={`sticker absolute bg-paper p-3 pb-12 ${p.className}`}>
             <div className="film-tone relative h-full w-full">
               <Image src={p.src} alt="" fill sizes="40vw" className="object-cover" />
             </div>
@@ -62,9 +59,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
             <span className="block whitespace-nowrap">創った全てを、</span>
             <span className="block whitespace-nowrap">
               　ここに
-              <span className="bg-linear-to-b from-[#a6f0b4] to-[#1f9b52] bg-clip-text text-transparent">
-                綴
-              </span>
+              <span className="text-green">綴</span>
               じる。
             </span>
           </p>

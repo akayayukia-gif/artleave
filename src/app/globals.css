@@ -2,44 +2,119 @@
 
 /*
  * デザイン：案A「フィルム写真」（Figma「コンポーネント（案A）」／画面設計書 1. デザイン方針）
- * 緑がかった机の上に、紙・ポラロイド写真・糸で図鑑を綴じる見た目。
+ * 机の上に、紙・ポラロイド写真・糸で図鑑を綴じる見た目。
+ * 標準は明るい黄色の机にポップな差し色（ピンク・水色・ミント・ラベンダー）。
  * テーマ切替（F-12）は <html data-theme="..."> の値で変数を差し替えるだけで行う。
  */
+/*
+ * 標準テーマ「ポップ黄」（Figma「案B（ポップ黄）」）。
+ * 黄色の机に、黒い線・黒い帯・黒いずらし影で輪郭をはっきりさせ、ピンクと水色を差し色にする。
+ */
 :root,
+[data-theme="light"] {
+  /* 机（背景）。網点は右下にだけ置く */
+  --desk: #f7d81c;
+  --desk-deep: #f7d81c;
+  --glow: #f7d81c;
+  --dots: #f0bf0a;
+  /* 紙とインク（カード・入力欄） */
+  --paper: #fffdf5;
+  --paper-2: #ffffff;
+  --gutter: #efe7c9;
+  --ink: #111111;
+  --ink-muted: #4a4538;
+  /* 机の上の文字・線 */
+  --text: #111111;
+  --text-muted: #3a3320;
+  --gold: #111111; /* 糸・枠線・小見出し */
+  --clip: #ff2e8a;
+  --green: #ff2e8a; /* 選択中の印 */
+  --ok: #d4116e; /* 紙の上のリンク・しおり */
+  --danger: #c62828;
+  --danger-on-desk: #b71c1c;
+  /* 輪郭と影（ステッカー風） */
+  --edge: #111111;
+  --edge-w: 3px;
+  --sticker-shadow: 6px 6px 0 #111111;
+  --sticker-shadow-sm: 3px 3px 0 #111111;
+  /* ボタン */
+  --btn-bg: #111111;
+  --btn-text: #f7d81c;
+  --btn-shadow: 4px 4px 0 #ff2e8a;
+  /* ヘッダー（黒い帯） */
+  --header: #111111;
+  --header-text: #fffdf5;
+  --header-muted: rgb(255 253 245 / 0.72);
+  --header-logo: #f7d81c;
+  --header-line: #ff2e8a;
+  /* 見出しの色ずれ・テープ・本の表紙 */
+  --ab-1: #ff2e8a;
+  --ab-2: #22c8f0;
+  --tape: rgb(255 46 138 / 0.9);
+  --tape-2: rgb(34 200 240 / 0.9);
+  --grain: 0;
+  --vignette: transparent;
+  --cover-1: #111111;
+  --cover-2: #111111;
+  --cover-ink: #f7d81c;
+  --kana: #d4116e;
+  --tab-1: #fffdf5;
+  --tab-2: #22c8f0;
+  --tab-3: #ff9a1f;
+  --tab-4: #b49bff;
+  --shadow: rgb(17 17 17 / 0.35);
+  --photo-filter: saturate(1.08) contrast(1.04);
+  color-scheme: light;
+}
+
+/* ダークテーマ：深緑のフィルム写真（最初の案A。F-12 で選べるようにする） */
 [data-theme="dark"] {
-  /* 机（背景） */
   --desk: #253a33;
   --desk-deep: #15241f;
   --glow: #4d7466;
-  /* 紙とインク（カード・入力欄） */
   --paper: #ece6d8;
   --paper-2: #f6f1e6;
   --ink: #14201c;
   --ink-muted: #6b6a5f;
-  /* 机の上の文字 */
   --text: #f3efe6;
   --text-muted: #cdc8b8;
-  /* 差し色 */
   --gold: #d9c38f;
   --clip: #b9a26a;
   --green: #4fd18b;
   --ok: #1f7a4a;
   --danger: #c8483b;
   --danger-on-desk: #ff9a8f;
+  --ab-1: rgb(255 59 59 / 0.42);
+  --ab-2: rgb(40 224 208 / 0.42);
+  --tape: rgb(217 195 143 / 0.72);
+  --header: rgb(21 36 31 / 0.75);
+  --vignette: rgb(0 0 0 / 0.3);
+  --cover-1: #1d3a31;
+  --cover-2: #0f211b;
+  --cover-ink: #d9c38f;
+  --kana: #a68c4f;
+  --tab-1: #ece6d8;
+  --tab-2: #c9d8c9;
+  --tab-3: #d8cbb0;
+  --tab-4: #c8d2dc;
+  --shadow: rgb(0 0 0 / 0.5);
+  --photo-filter: saturate(0.72) contrast(1.08) hue-rotate(-8deg) sepia(0.12);
+  --dots: transparent;
+  --gutter: #d9d1bf;
+  --edge: transparent;
+  --edge-w: 0px;
+  --sticker-shadow: 0 18px 36px rgb(0 0 0 / 0.5);
+  --sticker-shadow-sm: 0 4px 8px rgb(0 0 0 / 0.3);
+  --btn-bg: #ece6d8;
+  --btn-text: #14201c;
+  --btn-shadow: 0 0 0 transparent;
+  --header-text: #f3efe6;
+  --header-muted: #cdc8b8;
+  --header-logo: #f3efe6;
+  --header-line: transparent;
+  --tape-2: rgb(217 195 143 / 0.72);
+  --grain: 0.1;
   color-scheme: dark;
-}
-
-/* ライトテーマ（F-12 で切り替えられるようにする。机を明るい木目色にする想定） */
-[data-theme="light"] {
-  --desk: #d9d2c0;
-  --desk-deep: #c4bba5;
-  --glow: #efe9da;
-  --text: #14201c;
-  --text-muted: #4f5049;
-  --gold: #8a6a24;
-  --green: #1f7a4a;
-  --danger-on-desk: #b33a32;
-  color-scheme: light;
 }
 
 @theme inline {
@@ -56,6 +131,13 @@
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --color-danger-on-desk: var(--danger-on-desk);
+  --color-header: var(--header);
+  --color-kana: var(--kana);
+  --color-header-text: var(--header-text);
+  --color-header-muted: var(--header-muted);
+  --color-header-logo: var(--header-logo);
+  --color-header-line: var(--header-line);
+  --color-edge: var(--edge);
   /* 見出しは明朝、本文はゴシック。Noto は layout.tsx で Google Fonts から読み込む */
   --font-sans:
     "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo,
@@ -82,22 +164,30 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  opacity: 0.1;
+  opacity: var(--grain);
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-/* 周辺減光 */
+/* 周辺減光（ダーク）／右下の網点（ポップ黄）。中身の後ろに敷く */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 49;
-  background: radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.3) 100%);
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at center, transparent 60%, var(--vignette) 100%),
+    radial-gradient(circle, var(--dots) 0 4.5px, transparent 5px) 0 0 / 24px 24px;
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 0, transparent 46%);
+  mask-image: radial-gradient(circle at 100% 100%, #000 0, transparent 46%);
+}
+[data-theme="dark"] body::after {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 @layer components {
-  /* 赤と青緑に少しずらした明朝の見出し */
+  /* 色を少しずらして重ねた明朝の見出し */
   .heading-film {
     font-family: var(--font-serif);
     font-weight: 700;
@@ -105,20 +195,69 @@ body::after {
     line-height: 1.15;
     text-wrap: balance;
     text-shadow:
-      -3px 0 rgb(255 59 59 / 0.42),
-      3px 1px rgb(40 224 208 / 0.42);
+      -3px 0 var(--ab-1),
+      3px 1px var(--ab-2);
   }
   .heading-film-ink {
     text-shadow:
-      -2px 0 rgb(255 59 59 / 0.3),
-      2px 1px rgb(40 224 208 / 0.3);
+      -2px 0 var(--ab-1),
+      2px 1px var(--ab-2);
   }
 
   /* 紙のカード */
   .paper-card {
     background: var(--paper);
     color: var(--ink);
-    box-shadow: 0 20px 40px rgb(0 0 0 / 0.45);
+    border: var(--edge-w) solid var(--edge);
+    box-shadow: var(--sticker-shadow);
+  }
+
+  /* 黒い輪郭とずらし影（ポラロイド・写真・小さな紙片） */
+  .sticker {
+    border: var(--edge-w) solid var(--edge);
+    box-shadow: var(--sticker-shadow);
+  }
+  .sticker-sm {
+    border: calc(var(--edge-w) * 0.7) solid var(--edge);
+    box-shadow: var(--sticker-shadow-sm);
+  }
+
+  /* ボタン：主（黒地に黄色）と副（白地に黒枠） */
+  .btn-primary,
+  .btn-secondary {
+    display: inline-block;
+    border: var(--edge-w) solid var(--edge);
+    padding: 0.7rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    text-align: center;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+  }
+  .btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    box-shadow: var(--btn-shadow);
+  }
+  .btn-secondary {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--sticker-shadow-sm);
+  }
+  .btn-primary:hover:not(:disabled),
+  .btn-secondary:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  .btn-primary:disabled {
+    opacity: 0.6;
   }
 
   /* マスキングテープ */
@@ -126,8 +265,11 @@ body::after {
     position: absolute;
     width: 110px;
     height: 28px;
-    background: rgb(217 195 143 / 0.72);
+    background: var(--tape);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  }
+  .tape-alt {
+    background: var(--tape-2);
   }
 
   /* 物干しの糸に吊るしたポラロイド（図鑑） */
@@ -137,9 +279,9 @@ body::after {
     top: 12px;
     left: -24px;
     right: -24px;
-    height: 2px;
+    height: 2.5px;
     background: var(--gold);
-    opacity: 0.7;
+    opacity: 0.85;
   }
   .hung-clip {
     position: absolute;
@@ -151,12 +293,13 @@ body::after {
     margin-left: -8px;
     border-radius: 3px;
     background: var(--clip);
-    box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+    border: calc(var(--edge-w) * 0.6) solid var(--edge);
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.3);
   }
 
-  /* 写真に古いフィルムの色味をかける */
+  /* 写真の色味をテーマに合わせる（ダークでは古いフィルム風にくすませる） */
   .film-tone {
-    filter: saturate(0.72) contrast(1.08) hue-rotate(-8deg) sepia(0.12);
+    filter: var(--photo-filter);
   }
 }
 
@@ -196,8 +339,12 @@ body::after {
   inset: 4px -7px -7px -7px;
   z-index: -1;
   border-radius: 3px;
-  background: repeating-linear-gradient(#d8d0bc 0 2px, #e4dcc8 2px 4px);
-  box-shadow: 0 32px 60px rgb(0 0 0 / 0.55);
+  background: repeating-linear-gradient(var(--paper) 0 2px, var(--gutter) 2px 4px);
+  border: var(--edge-w) solid var(--edge);
+  box-shadow: var(--sticker-shadow);
+}
+.book {
+  outline: var(--edge-w) solid var(--edge);
 }
 .book-page {
   position: relative;
@@ -208,11 +355,11 @@ body::after {
   background: var(--paper);
 }
 .book-page.is-left {
-  background: linear-gradient(to right, var(--paper) 80%, #d9d1bf 100%);
+  background: linear-gradient(to right, var(--paper) 82%, var(--gutter) 100%);
 }
 .book-page.is-right {
   background:
-    linear-gradient(to left, var(--paper) 80%, #d9d1bf 100%),
+    linear-gradient(to left, var(--paper) 82%, var(--gutter) 100%),
     repeating-linear-gradient(transparent 0 33px, rgb(20 32 28 / 0.05) 33px 34px);
   background-blend-mode: multiply;
 }
@@ -260,11 +407,11 @@ body::after {
   display: grid;
   place-items: center;
   text-align: center;
-  color: var(--gold);
-  background: linear-gradient(135deg, #1d3a31, #0f211b);
+  color: var(--cover-ink);
+  background: linear-gradient(135deg, var(--cover-1), var(--cover-2));
   box-shadow:
-    inset 0 0 0 10px #16302a,
-    inset 0 0 0 12px rgb(217 195 143 / 0.5);
+    inset 0 0 0 10px var(--cover-2),
+    inset 0 0 0 12px var(--cover-ink);
 }
 .book-leaf > .face.book-inside,
 .book-inside {

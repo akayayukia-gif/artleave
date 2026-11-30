@@ -8,7 +8,7 @@ export default function CharacterNotFound() {
         <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-3" />
         <p className="font-serif text-xl">このページは見つかりませんでした</p>
         <p className="mt-2 text-sm text-ink-muted">削除されたか、URLが間違っている可能性があります。</p>
-        <Link href="/" className="mt-5 inline-block bg-ink px-5 py-2.5 text-sm font-bold text-paper">
+        <Link href="/" className="btn-primary mt-5">
           図鑑へ戻る
         </Link>
       </div>

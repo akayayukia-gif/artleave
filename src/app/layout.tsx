@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // テーマ切替（F-12）を実装するまではダークテーマ固定
-    <html lang="ja" data-theme="dark" className="h-full">
+    // テーマ切替（F-12）を実装するまでは、黄色の標準テーマ（light）に固定
+    <html lang="ja" data-theme="light" className="h-full">
       <head>
         {/* 見出しの明朝と本文のゴシック。読み込めない環境では端末のフォントで表示する */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

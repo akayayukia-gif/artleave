@@ -43,7 +43,7 @@ export function CharacterForm({
   return (
     <div className="grid items-start gap-10 py-6 pb-20 lg:grid-cols-[300px_1fr]">
       <div className="flex flex-col gap-5 lg:sticky lg:top-24">
-        <div className="relative w-full max-w-[300px] -rotate-2 bg-paper p-3 pb-12 shadow-[0_16px_30px_rgb(0_0_0/0.5)]">
+        <div className="relative w-full max-w-[300px] sticker -rotate-2 bg-paper p-3 pb-12">
           <span className="hung-clip" />
           <div className="film-tone aspect-[4/5] overflow-hidden">
             <PortraitPlaceholder seed={initial.id ?? "new"} label="イラスト未登録" />
@@ -152,14 +152,10 @@ export function CharacterForm({
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-ink/20 pt-6">
           <div>{initial.id && <DeleteButton id={initial.id} />}</div>
           <div className="flex flex-wrap gap-3">
-            <Link href={backHref} className="border border-ink/40 px-5 py-3 text-sm text-ink hover:bg-ink/5">
+            <Link href={backHref} className="btn-secondary">
               キャンセル
             </Link>
-            <button
-              type="submit"
-              disabled={pending}
-              className="bg-ink px-7 py-3 text-sm font-bold tracking-widest text-paper transition hover:-translate-y-px disabled:opacity-60"
-            >
+            <button type="submit" disabled={pending} className="btn-primary px-7">
               {pending ? "保存中…" : "保存する"}
             </button>
           </div>
@@ -238,7 +234,7 @@ function TagPicker({
               type="button"
               aria-pressed={on}
               onClick={() => onToggle(t.id)}
-              className="border border-ink/25 px-2.5 py-1 text-xs text-ink transition hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+              className="border-2 border-ink/80 px-2.5 py-1 text-xs text-ink transition hover:border-ink aria-pressed:border-ink aria-pressed:bg-[var(--btn-bg)] aria-pressed:font-bold aria-pressed:text-[var(--btn-text)]"
             >
               #{t.name}
               {on && " ×"}
