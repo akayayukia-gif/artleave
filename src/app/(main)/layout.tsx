@@ -8,9 +8,12 @@ import { UserMenu } from "@/components/user-menu";
 export default function MainLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
-      <header className="sticky top-0 z-30 border-b border-gold/20 bg-header backdrop-blur">
+      <header className="sticky top-0 z-30 border-b-4 border-header-line bg-header backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-8">
-          <Link href="/" className="font-serif text-2xl font-bold tracking-wider whitespace-nowrap text-text">
+          <Link
+            href="/"
+            className="font-serif text-2xl font-bold tracking-wider whitespace-nowrap text-header-logo"
+          >
             Artリーブ
           </Link>
           {/* 現在のURLを読むので、URLが決まらない画面（/characters/[id] など）でも事前描画できるよう囲む */}

@@ -251,7 +251,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
         </Link>
         <Link
           href={`/characters/${current.id}/edit`}
-          className="border border-paper/55 px-5 py-2.5 text-sm text-text transition hover:bg-paper/10"
+          className="btn-primary"
         >
           編集する
         </Link>
@@ -341,7 +341,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
           {/* しおり */}
           <span
             aria-hidden="true"
-            className="absolute -top-2.5 left-[calc(50%-64px)] z-[6] hidden h-[220px] w-[30px] bg-ok shadow-[2px_4px_6px_var(--shadow)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_91%,0_100%)] min-[900px]:block"
+            className="absolute -top-2.5 left-[calc(50%-64px)] z-[6] hidden h-[220px] w-[30px] bg-ok shadow-[3px_3px_0_var(--edge)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_91%,0_100%)] min-[900px]:block"
           />
 
           {/* インデックスタブ（広い画面では本の右端、狭い画面では上に並べる） */}
@@ -360,7 +360,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
                   aria-selected={on}
                   onClick={() => selectTab(t.id)}
                   style={{ background: t.color }}
-                  className={`rounded-t-md px-4 py-2 font-serif text-sm tracking-wider text-ink shadow-[2px_2px_4px_var(--shadow)] transition min-[900px]:h-28 min-[900px]:w-11 min-[900px]:rounded-none min-[900px]:rounded-r-md min-[900px]:px-0 min-[900px]:[writing-mode:vertical-rl] ${on ? "font-bold" : "min-[900px]:-translate-x-1.5"}`}
+                  className={`rounded-t-md px-4 py-2 font-serif text-sm tracking-wider text-ink sticker-sm transition min-[900px]:h-28 min-[900px]:w-11 min-[900px]:rounded-none min-[900px]:rounded-r-md min-[900px]:px-0 min-[900px]:[writing-mode:vertical-rl] ${on ? "font-bold" : "min-[900px]:-translate-x-1.5"}`}
                 >
                   {t.label}
                 </button>
@@ -416,9 +416,9 @@ function LeftPage({ c, no }: { c: BookCharacter; no: number }) {
   const main = c.illustrations.find((i) => i.id === c.mainIllustrationId) ?? c.illustrations[0];
   return (
     <>
-      <div className="relative mx-auto mt-4 w-[min(78%,360px)] -rotate-3 bg-paper-2 p-3.5 pb-14 shadow-[0_14px_30px_var(--shadow)]">
+      <div className="relative mx-auto mt-4 w-[min(78%,360px)] sticker -rotate-3 bg-paper-2 p-3.5 pb-14">
         <span className="tape -top-3 left-[18%] rotate-[8deg]" />
-        <span className="tape -top-3 right-[12%] -rotate-[10deg]" />
+        <span className="tape tape-alt -top-3 right-[12%] -rotate-[10deg]" />
         <div className="film-tone aspect-[4/5] overflow-hidden bg-black">
           {main ? (
             // biome-ignore lint/performance/noImgElement: ログインが必要な画像APIから読むため
@@ -469,7 +469,7 @@ function RightPage({
             <Link
               key={t.id}
               href={`/?tags=${t.id}`}
-              className="border border-ink/20 bg-paper px-2.5 py-0.5 text-xs font-medium hover:border-ink"
+              className="border-2 border-ink/80 bg-paper px-2.5 py-0.5 text-xs font-medium hover:border-ink"
               style={{ rotate: `${[1, -1, 0.6, -1.2][i % 4]}deg` }}
             >
               #{t.name}
@@ -515,7 +515,7 @@ function RightPage({
                       () => onCopy?.(`${p.hex}（${p.name ?? p.usage}）`),
                     );
                   }}
-                  className="bg-paper-2 p-1.5 pb-2 text-left shadow-[0_4px_8px_rgb(0_0_0/0.18)] transition hover:-translate-y-0.5"
+                  className="sticker-sm bg-paper-2 p-1.5 pb-2 text-left transition hover:-translate-y-0.5"
                   style={{ rotate: `${[1.5, -1.5, 1, -2][i % 4]}deg` }}
                 >
                   <span className="block h-14 w-16" style={{ background: p.hex }} />

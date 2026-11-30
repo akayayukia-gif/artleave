@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// グローバルナビ（画面設計書 2. 共通レイアウト）。ヘッダーの中に横並びで置き、選んでいる項目に緑の下線を引く。
+// グローバルナビ（画面設計書 2. 共通レイアウト）。ヘッダーの中に横並びで置き、選んでいる項目に色の下線を引く。
 export const NAV_ITEMS = [
   { href: "/", label: "図鑑" },
   { href: "/terms", label: "世界観" },
@@ -38,7 +38,7 @@ function NavList({ pathname }: { pathname: string | null }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="block border-b-2 border-transparent py-1 text-sm whitespace-nowrap text-muted transition hover:text-text aria-[current=page]:border-green aria-[current=page]:font-bold aria-[current=page]:text-text"
+                className="block border-b-4 border-transparent py-1 text-sm whitespace-nowrap text-header-muted transition hover:text-header-text aria-[current=page]:border-green aria-[current=page]:font-bold aria-[current=page]:text-header-logo"
               >
                 {item.label}
               </Link>

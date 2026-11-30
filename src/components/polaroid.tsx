@@ -55,7 +55,7 @@ export function Polaroid({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="bg-paper px-2.5 pt-2.5 text-ink shadow-[0_16px_30px_var(--shadow)]">
+    <div className="sticker bg-paper px-2.5 pt-2.5 text-ink">
       <div className="film-tone aspect-[4/5] overflow-hidden bg-black">
         {imageUrl ? (
           // 認証つきの画像APIから読むため next/image の最適化は使わない

@@ -76,17 +76,14 @@ async function Zukan({ searchParams }: { searchParams: PageProps<"/">["searchPar
         <p className="order-last basis-full text-sm tracking-wide text-muted sm:order-none sm:basis-0 sm:flex-1">
           {totalAll}人のキャラクター ── 糸に吊るした写真から、図鑑のページをひらく。
         </p>
-        <Link
-          href="/characters/new"
-          className="ml-auto bg-paper px-5 py-3 text-sm font-bold tracking-widest whitespace-nowrap text-ink transition hover:-translate-y-px sm:ml-0"
-        >
+        <Link href="/characters/new" className="btn-primary ml-auto sm:ml-0">
           ＋ 新しいキャラ
         </Link>
       </div>
 
       {totalAll > 0 && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-4">
-          <form action="/" className="flex w-full items-center border-b border-gold/50 sm:w-80">
+          <form action="/" className="sticker-sm flex w-full items-center bg-paper sm:w-80">
             <label htmlFor="q" className="sr-only">
               キャラを探す
             </label>
@@ -96,13 +93,13 @@ async function Zukan({ searchParams }: { searchParams: PageProps<"/">["searchPar
               type="search"
               defaultValue={s.q}
               placeholder="名前・プロフィールで探す"
-              className="w-full bg-transparent px-1 py-2 text-text outline-none placeholder:text-muted/70"
+              className="w-full bg-transparent px-3 py-2 text-ink outline-none placeholder:text-ink-muted/80"
             />
             {s.tags.length > 0 && <input type="hidden" name="tags" value={s.tags.join(",")} />}
             {s.sort !== "updatedAt" && <input type="hidden" name="sort" value={s.sort} />}
             <button
               type="submit"
-              className="shrink-0 px-2 text-sm whitespace-nowrap text-gold hover:text-text"
+              className="shrink-0 self-stretch bg-ink px-3 text-sm font-bold whitespace-nowrap text-paper"
             >
               探す
             </button>
@@ -116,7 +113,7 @@ async function Zukan({ searchParams }: { searchParams: PageProps<"/">["searchPar
                     key={t.id}
                     href={href(s, { tags: on ? s.tags.filter((x) => x !== t.id) : [...s.tags, t.id] })}
                     aria-pressed={on}
-                    className="border border-gold/45 px-2.5 py-0.5 text-xs whitespace-nowrap text-text transition hover:border-gold aria-pressed:border-paper aria-pressed:bg-paper aria-pressed:font-bold aria-pressed:text-ink"
+                    className="border-2 border-gold bg-paper px-2.5 py-0.5 text-xs whitespace-nowrap text-ink transition hover:-translate-y-px aria-pressed:bg-[var(--btn-bg)] aria-pressed:font-bold aria-pressed:text-[var(--btn-text)]"
                   >
                     #{t.name}
                   </Link>
@@ -130,7 +127,7 @@ async function Zukan({ searchParams }: { searchParams: PageProps<"/">["searchPar
                 key={o.value}
                 href={href(s, { sort: o.value })}
                 aria-current={s.sort === o.value ? "true" : undefined}
-                className="text-muted hover:text-text aria-[current=true]:font-bold aria-[current=true]:text-text"
+                className="border-b-[3px] border-transparent text-muted hover:text-text aria-[current=true]:border-green aria-[current=true]:font-bold aria-[current=true]:text-text"
               >
                 {o.label}
               </Link>
@@ -158,7 +155,7 @@ async function Zukan({ searchParams }: { searchParams: PageProps<"/">["searchPar
           <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-3" />
           <p className="font-serif text-lg">条件に合うキャラがいません</p>
           <p className="mt-1 text-sm text-ink-muted">検索語やタグを変えてみてください。</p>
-          <Link href="/" className="mt-4 inline-block bg-ink px-5 py-2.5 text-sm font-bold text-paper">
+          <Link href="/" className="btn-primary mt-4">
             条件をクリア
           </Link>
         </div>
@@ -189,7 +186,7 @@ async function Zukan({ searchParams }: { searchParams: PageProps<"/">["searchPar
           <li className="hung relative">
             <Link
               href="/characters/new"
-              className="relative z-[1] grid aspect-[4/5.6] place-items-center border-[1.5px] border-dashed border-gold/60 text-center text-gold transition hover:bg-gold/10"
+              className="relative z-[1] grid aspect-[4/5.6] place-items-center border-[2.5px] border-dashed border-gold text-center font-bold text-gold transition hover:bg-paper/60"
             >
               <span>
                 ＋ 写真を吊るす
@@ -229,15 +226,12 @@ async function Zukan({ searchParams }: { searchParams: PageProps<"/">["searchPar
 function EmptyAlbum() {
   return (
     <div className="mx-auto mt-14 flex max-w-xl flex-col items-center text-center">
-      <div className="w-56 rotate-2 bg-paper p-3 pb-14 shadow-[0_16px_30px_var(--shadow)]">
+      <div className="sticker w-56 rotate-2 bg-paper p-3 pb-14">
         <div className="aspect-[4/5] bg-linear-to-br from-[#ffd0e6] via-[#fff3a8] to-[#c3f0ff]" />
         <p className="mt-3 text-left font-serif text-ink-muted">No.001 ── ？？？</p>
       </div>
       <p className="mt-8 font-serif text-xl">最初のキャラは、まだ写っていない。</p>
-      <Link
-        href="/characters/new"
-        className="mt-5 bg-paper px-6 py-3 text-sm font-bold tracking-widest text-ink"
-      >
+      <Link href="/characters/new" className="btn-primary mt-5">
         ＋ 最初のキャラを登録する
       </Link>
     </div>
