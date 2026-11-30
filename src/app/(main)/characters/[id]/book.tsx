@@ -249,10 +249,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
         <Link href="/" className="text-sm text-muted hover:text-text">
           ← 図鑑へ戻る
         </Link>
-        <Link
-          href={`/characters/${current.id}/edit`}
-          className="btn-primary"
-        >
+        <Link href={`/characters/${current.id}/edit`} className="btn-primary">
           編集する
         </Link>
       </div>
