@@ -1,5 +1,5 @@
 import { ZodError } from "zod";
-import { ConflictError, InvalidInputError, NotFoundError } from "@/server/errors";
+import { ConflictError, FileRejectedError, InvalidInputError, NotFoundError } from "@/server/errors";
 
 // API のレスポンス形式（API設計書 2.3・2.4）。認証に依存しない部分だけを置き、単体テストできるようにしている。
 
@@ -46,6 +46,11 @@ export function toErrorResponse(e: unknown): Response {
   }
   if (e instanceof NotFoundError) return errorResponse(404, "NOT_FOUND", e.message);
   if (e instanceof ConflictError) return errorResponse(409, "CONFLICT", e.message);
+  if (e instanceof FileRejectedError) {
+    return e.reason === "too_large"
+      ? errorResponse(413, "FILE_TOO_LARGE", e.message)
+      : errorResponse(415, "UNSUPPORTED_MEDIA_TYPE", e.message);
+  }
   console.error("[api] 想定外のエラー", e);
   return errorResponse(
     500,

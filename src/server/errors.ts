@@ -27,3 +27,14 @@ export class InvalidInputError extends Error {
     this.name = "InvalidInputError";
   }
 }
+
+/** アップロードされたファイルを受け付けられない（大きすぎる 413／対応していない形式 415） */
+export class FileRejectedError extends Error {
+  constructor(
+    public readonly reason: "too_large" | "unsupported",
+    message: string,
+  ) {
+    super(message);
+    this.name = "FileRejectedError";
+  }
+}

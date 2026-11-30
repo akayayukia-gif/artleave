@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";
 import { Field, FormMessage } from "@/components/form";
+import { IllustrationManager } from "@/components/illustration-manager";
 import { PortraitPlaceholder } from "@/components/polaroid";
 import { addTag, type CharacterFormState, removeCharacter, saveCharacter } from "./actions";
 
@@ -19,6 +21,8 @@ export type CharacterFormValues = {
   personality: string;
   profile: string;
   tagIds: string[];
+  /** メインイラストの表示用URL（無ければ仮の人影を出す） */
+  mainImageUrl?: string | null;
 };
 
 type Tag = { id: string; name: string };
@@ -39,6 +43,8 @@ export function CharacterForm({
   const editing = Boolean(initial.id);
   const err = (k: string) => state.fieldErrors?.[k];
   const backHref = editing ? `/characters/${initial.id}` : "/";
+  const [managing, setManaging] = useState(false);
+  const router = useRouter();
 
   return (
     <div className="grid items-start gap-10 py-6 pb-20 lg:grid-cols-[300px_1fr]">
@@ -46,15 +52,48 @@ export function CharacterForm({
         <div className="relative w-full max-w-[300px] sticker -rotate-2 bg-paper p-3 pb-12">
           <span className="hung-clip" />
           <div className="film-tone aspect-[4/5] overflow-hidden">
-            <PortraitPlaceholder seed={initial.id ?? "new"} label="イラスト未登録" />
+            {initial.mainImageUrl ? (
+              // biome-ignore lint/performance/noImgElement: ログインが必要な画像APIから読むため
+              <img
+                src={initial.mainImageUrl}
+                alt={`${name}のイラスト`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <PortraitPlaceholder seed={initial.id ?? "new"} label="イラスト未登録" />
+            )}
           </div>
           <p className="absolute bottom-3 left-4 max-w-[85%] truncate font-serif text-lg font-bold text-ink">
             {name || "名前未入力"}
           </p>
         </div>
-        <p className="max-w-[300px] border-[1.5px] border-dashed border-gold/60 px-4 py-3 text-center text-xs text-gold">
-          イラストの登録は、画像管理（F-09）で追加予定です
-        </p>
+        {initial.id ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setManaging(true)}
+              className="max-w-[300px] border-[2.5px] border-dashed border-gold px-4 py-3 text-center text-sm font-bold text-gold transition hover:bg-paper/60"
+            >
+              ＋ イラストを追加・管理
+              <span className="mt-0.5 block text-xs font-normal">
+                ドラッグ＆ドロップ、またはクリックで選択
+              </span>
+            </button>
+            <IllustrationManager
+              characterId={initial.id}
+              characterName={name || initial.name}
+              open={managing}
+              onClose={(changed) => {
+                setManaging(false);
+                if (changed) router.refresh();
+              }}
+            />
+          </>
+        ) : (
+          <p className="max-w-[300px] border-[1.5px] border-dashed border-gold/60 px-4 py-3 text-center text-xs text-gold">
+            イラストは、キャラを保存したあとに追加できます
+          </p>
+        )}
       </div>
 
       <form action={action} noValidate className="paper-card rotate-[0.4deg] px-6 pt-7 pb-8 sm:px-10">

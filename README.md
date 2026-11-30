@@ -13,7 +13,7 @@
 | ユーザー登録・ログイン（F-01） | ✅ 実装済み（パスワード再設定は未実装） |
 | キャラクター図鑑・タグ・検索（F-02〜F-04） | ✅ 実装済み（図鑑・本の見開きの詳細・作成・編集・削除。タグ管理画面は未実装） |
 | 世界観・用語集（F-05） | Phase 1 |
-| 画像管理（F-09） | Phase 1 |
+| 画像管理（F-09） | ✅ 実装済み（追加・差し替え・並び替え・メイン指定・削除。WebPへの自動変換） |
 | 変更履歴・バージョン管理（F-13） | Phase 1 |
 | エピソード年表・相関図・リファレンスサイドバー・カラーパレット・マネキン（F-06〜F-11） | Phase 2 |
 | テーマ切替・書き出し（F-12、F-14） | Phase 3 |
@@ -28,6 +28,7 @@
 | フロントエンド・バックエンド | Next.js 16（App Router、Server Actions、Cache Components）、React 19、TypeScript |
 | スタイル | Tailwind CSS 4 |
 | DB | PostgreSQL 16、Prisma 7（ORM） |
+| 画像処理 | Sharp（表示用・サムネイルを WebP で生成、撮影情報を除去） |
 | 認証 | Auth.js（Credentials、JWTセッション）、argon2id |
 | 入力検証 | Zod 4（画面とサーバーで同じスキーマを使用） |
 | テスト・品質 | Vitest、Biome、GitHub Actions |
