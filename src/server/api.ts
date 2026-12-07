@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { ApiError, toErrorResponse } from "@/server/api-response";
 import { db } from "@/server/db";
@@ -22,6 +23,8 @@ export function apiRoute<P extends Record<string, string> = Record<string, never
   handler: (ctx: Ctx<P>) => Promise<Response>,
 ) {
   return async (request: Request, context?: { params?: Promise<P> }): Promise<Response> => {
+    // API は利用者ごとに中身が変わるので、ビルド時に事前生成しない（try の外で呼び、中断をエラー扱いにしない）
+    await connection();
     try {
       const userId = await requireUserId();
       const params = ((await context?.params) ?? {}) as P;

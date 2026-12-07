@@ -12,7 +12,7 @@ export type HistoryTarget =
   | "palette_color"
   | "mannequin"
   | "tag";
-export type HistoryAction = "create" | "update" | "delete";
+export type HistoryAction = "create" | "update" | "delete" | "restore";
 
 export async function recordHistory(
   tx: Prisma.TransactionClient,

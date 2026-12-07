@@ -605,14 +605,13 @@ function RightPage({
 
       {tab === "history" && (
         <Section title="履歴">
-          <span className="font-sans text-sm leading-loose">
+          <span className="block font-sans text-sm leading-loose">
             登録日：{new Date(c.createdAt).toLocaleString("ja-JP", { dateStyle: "long", timeStyle: "short" })}
             <br />
             最終更新：
             {new Date(c.updatedAt).toLocaleString("ja-JP", { dateStyle: "long", timeStyle: "short" })}
-            <br />
-            <span className="text-ink-muted">変更の一覧と差分は、変更履歴（F-13）で表示予定です。</span>
           </span>
+          <RecentHistory characterId={c.id} />
         </Section>
       )}
       <Folio n={no * 2 + 11} />
@@ -626,5 +625,60 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h3 className="mb-1.5 font-serif text-[0.95rem] font-semibold tracking-[0.24em]">{title}</h3>
       <p className="font-serif text-[0.95rem] leading-loose whitespace-pre-wrap">{children}</p>
     </section>
+  );
+}
+
+/** 履歴タブ：このキャラの最近の変更（5件）。押すと変更の中身（SC-61）へ */
+function RecentHistory({ characterId }: { characterId: string }) {
+  const [items, setItems] = useState<
+    | {
+        id: string;
+        action: "create" | "update" | "delete" | "restore";
+        changedFields: string[];
+        changedAt: string;
+      }[]
+    | null
+  >(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/v1/histories?targetId=${characterId}&perPage=5`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d) => alive && setItems(d.items))
+      .catch(() => alive && setItems([]));
+    return () => {
+      alive = false;
+    };
+  }, [characterId]);
+  const label = { create: "作成", update: "更新", delete: "削除", restore: "復元" } as const;
+  if (items === null) return <span className="mt-3 block text-sm text-ink-muted">読み込んでいます…</span>;
+  return (
+    <span className="mt-3 block font-sans text-sm">
+      {items.length === 0 ? (
+        <span className="text-ink-muted">まだ履歴はありません</span>
+      ) : (
+        <span className="block divide-y divide-ink/10 border-y border-ink/20">
+          {items.map((h) => (
+            <Link key={h.id} href={`/histories/${h.id}`} className="flex gap-3 py-1.5 hover:bg-ink/5">
+              <span className="w-24 shrink-0 text-ink-muted">
+                {new Date(h.changedAt).toLocaleString("ja-JP", {
+                  month: "numeric",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+              <span className="w-10 shrink-0 font-bold">{label[h.action]}</span>
+              <span className="min-w-0 truncate">{h.changedFields.join("・")}</span>
+            </Link>
+          ))}
+        </span>
+      )}
+      <Link
+        href={`/histories?targetId=${characterId}`}
+        className="mt-2 inline-block font-bold text-ok hover:underline"
+      >
+        このキャラの履歴をすべて見る ›
+      </Link>
+    </span>
   );
 }
