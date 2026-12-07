@@ -54,7 +54,16 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
 
       <div className="relative z-10 grid w-full max-w-6xl items-center gap-10 md:grid-cols-[1.25fr_0.9fr]">
         <div>
-          <p className="mb-6 font-serif text-2xl font-bold tracking-wider">Artリーブ</p>
+          <p className="mb-6">
+            <Image
+              src="/brand/logo-ink.png"
+              alt="Artリーブ"
+              width={1290}
+              height={572}
+              priority
+              className="h-28 w-auto -rotate-2"
+            />
+          </p>
           <p className="heading-film text-[clamp(2.2rem,5.6vw,5.2rem)]">
             <span className="block whitespace-nowrap">創った全てを、</span>
             <span className="block whitespace-nowrap">

@@ -321,7 +321,8 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
               <div data-riffle className="book-leaf is-forward" aria-hidden="true">
                 <div className="face book-cover">
                   <div>
-                    <p className="font-serif text-4xl font-bold tracking-widest">Artリーブ</p>
+                    {/* biome-ignore lint/performance/noImgElement: めくりの演出中に読み込みを待たせないよう、そのまま出す */}
+                    <img src="/brand/logo-white.png" alt="Artリーブ" className="mx-auto h-20 w-auto" />
                     <p className="mt-3 text-xs tracking-[0.5em]">CHARACTER ALBUM</p>
                   </div>
                 </div>

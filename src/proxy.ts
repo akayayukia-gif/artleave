@@ -21,8 +21,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 画像・CSS などの静的ファイルは対象外（public/photos はログイン画面の背景写真）。
+  // 画像・CSS などの静的ファイルは対象外（public/photos はログイン画面の背景写真、public/brand は手書きのロゴ）。
   // API（/api/）も対象外：ログイン確認は各ルートの apiRoute が行う。Proxy を通すと
   // 本文が10MBで打ち切られ、イラストのアップロード（最大20MB×10枚）が壊れるため。
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|photos/|api/).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|photos/|brand/|api/).*)"],
 };
