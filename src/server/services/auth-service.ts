@@ -6,7 +6,7 @@ import { db } from "@/server/db";
 import { loginLimiter } from "@/server/rate-limit";
 
 // argon2id の設定（OWASP の推奨値の範囲内。Raspberry Pi でも1回0.1秒程度）
-const ARGON2_OPTIONS = { memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
+export const ARGON2_OPTIONS = { memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
 
 export type AuthUser = { id: string; email: string; displayName: string };
 

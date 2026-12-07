@@ -7,12 +7,19 @@ import { Field, FormMessage, SubmitButton } from "@/components/form";
 import { type FormState, login } from "../actions";
 
 export function LoginForm() {
-  const callbackUrl = useSearchParams().get("callbackUrl") ?? "/";
+  const params = useSearchParams();
+  const callbackUrl = params.get("callbackUrl") ?? "/";
+  const justReset = params.get("reset") === "1";
   const [state, action, pending] = useActionState<FormState, FormData>(login, {});
 
   return (
     <form action={action} className="space-y-5" noValidate>
       <FormMessage message={state.message} />
+      {justReset && !state.message && (
+        <p role="status" className="border border-ok/50 bg-ok/10 px-3 py-2 text-sm text-ink">
+          パスワードを変更しました。新しいパスワードでログインしてください。
+        </p>
+      )}
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       <Field
         label="メールアドレス"
