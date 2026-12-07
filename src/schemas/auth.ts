@@ -53,5 +53,18 @@ export const passwordResetConfirmSchema = z
     message: "パスワードが一致しません",
   });
 
+export const displayNameUpdateSchema = z.object({ displayName: displayNameSchema });
+
+export const passwordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1, "現在のパスワードを入力してください").max(72),
+    password: passwordSchema,
+    passwordConfirm: z.string(),
+  })
+  .refine((v) => v.password === v.passwordConfirm, {
+    path: ["passwordConfirm"],
+    message: "パスワードが一致しません",
+  });
+
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
