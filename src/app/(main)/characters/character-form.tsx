@@ -219,7 +219,7 @@ function TextArea({
         id={name}
         name={name}
         aria-invalid={errors?.length ? true : undefined}
-        className="w-full resize-y border border-ink/30 bg-transparent p-3 font-serif leading-loose text-ink outline-none focus:border-ok aria-invalid:border-danger"
+        className="w-full resize-y border border-ink/30 bg-transparent p-3 leading-loose text-ink outline-none focus:border-ok aria-invalid:border-danger"
         {...props}
       />
       {errors?.length ? <p className="text-xs font-medium text-danger">{errors[0]}</p> : null}
