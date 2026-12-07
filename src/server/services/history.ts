@@ -4,14 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 // 変更履歴（F-13、テーブル設計書 change_histories）の記録。
 // 対象の更新と同じトランザクションの中で呼び、更新だけ成功して履歴が残らない状態を作らない。
 
-export type HistoryTarget =
-  | "character"
-  | "term"
-  | "episode"
-  | "relationship"
-  | "palette_color"
-  | "mannequin"
-  | "tag";
+export type HistoryTarget = "character" | "term" | "episode" | "relationship" | "palette_color" | "tag";
 export type HistoryAction = "create" | "update" | "delete" | "restore";
 
 export async function recordHistory(

@@ -10,6 +10,7 @@ export const NAV_ITEMS = [
   { href: "/episodes", label: "エピソード" },
   { href: "/relationships", label: "相関図" },
   { href: "/tags", label: "タグ" },
+  { href: "/boards", label: "資料" },
   { href: "/histories", label: "履歴" },
   { href: "/settings", label: "設定" },
 ] as const;

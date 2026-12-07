@@ -82,15 +82,48 @@ async function main() {
     },
   });
 
-  const standing = await db.pose.findUniqueOrThrow({ where: { code: "standing" } });
-  await db.mannequin.create({
+  await db.board.create({
     data: {
-      characterId: lilia.id,
-      heightCm: 158,
-      headRatio: 6.5,
-      bodyType: "slim",
-      skinColor: "#F6DCCB",
-      poseId: standing.id,
+      userId: user.id,
+      name: "リリアの資料",
+      characters: { create: [{ characterId: lilia.id }] },
+      items: {
+        create: [
+          {
+            kind: "note",
+            x: 80,
+            y: 80,
+            width: 200,
+            height: 180,
+            rotation: -3,
+            z: 1,
+            color: "pink",
+            text: "リボンは赤。\n結び目は小さめ",
+          },
+          {
+            kind: "note",
+            x: 340,
+            y: 100,
+            width: 200,
+            height: 180,
+            rotation: 2,
+            z: 2,
+            color: "cyan",
+            text: "袖のラインは白で2本",
+          },
+          {
+            kind: "link",
+            x: 600,
+            y: 120,
+            width: 260,
+            height: 110,
+            rotation: 1,
+            z: 3,
+            url: "https://example.com/sailor-collar",
+            title: "セーラー襟の描き方メモ",
+          },
+        ],
+      },
     },
   });
 

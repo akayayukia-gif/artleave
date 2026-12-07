@@ -295,13 +295,6 @@ type CharacterSnap = {
   tags: { id: string; name: string }[];
   terms: { id: string; name: string }[];
   paletteColors?: { name: string | null; hex: string; usage: string }[];
-  mannequin?: {
-    heightCm: number;
-    headRatio: number;
-    bodyType: string;
-    skinColor: string;
-    poseId: string;
-  } | null;
 };
 
 type TermSnap = {
@@ -380,9 +373,6 @@ async function restoreCharacter(
 
   if (action === "delete") {
     // 同じIDで作り直す。イラストの画像は消えているので戻らない
-    const poseOk = snap.mannequin
-      ? (await tx.pose.count({ where: { id: snap.mannequin.poseId } })) > 0
-      : false;
     await tx.character.create({
       data: {
         id: targetId,
@@ -398,7 +388,6 @@ async function restoreCharacter(
             sortOrder: i,
           })),
         },
-        ...(snap.mannequin && poseOk ? { mannequin: { create: snap.mannequin } } : {}),
       },
     });
     return { before: null, after: await currentCharacterSnap(tx, targetId) };
