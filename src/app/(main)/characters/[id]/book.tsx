@@ -43,7 +43,6 @@ const TABS: { id: Tab; label: string; color: string }[] = [
   { id: "mannequin", label: "マネキン", color: "var(--tab-3)" },
   { id: "history", label: "履歴", color: "var(--tab-4)" },
 ];
-const RIFFLED_KEY = "artleave-riffled";
 const RIFFLE_PAGES = ["p1", "p2", "p3", "p4", "p5", "p6"];
 
 /** めくる演出をしてよいか（動きを減らす設定でなく、見開きで表示できる幅がある） */
@@ -73,15 +72,9 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
   const next = index >= 0 && index < order.length - 1 ? order[index + 1] : undefined;
   const noOf = (c: BookCharacter) => Math.max(1, order.findIndex((o) => o.id === c.id) + 1);
 
-  // 初めて開くときの演出を決める
+  // 広い画面では、開くたびに閉じた本から始める（狭い画面は1列なのですぐ開く）
   useEffect(() => {
-    let riffle = false;
-    try {
-      riffle = animatedEnough() && !sessionStorage.getItem(RIFFLED_KEY);
-      if (riffle) sessionStorage.setItem(RIFFLED_KEY, "1");
-    } catch {
-      // 保存できない環境では毎回軽く開くだけにする
-    }
+    const riffle = window.matchMedia("(min-width: 900px)").matches;
     setIntro(riffle ? "closed" : "done");
     if (!riffle && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       bookRef.current?.animate(
@@ -167,7 +160,8 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
   }, [leaf]);
 
   const busy = intro !== "done" || leaf !== null;
-  const open = () => setIntro((s) => (s === "closed" ? "riffle" : s));
+  // 動きを減らす設定のときは、めくらずにすぐ開く
+  const open = () => setIntro((s) => (s === "closed" ? (animatedEnough() ? "riffle" : "done") : s));
   const skip = useCallback(() => {
     for (const a of running.current) a.finish();
   }, []);
