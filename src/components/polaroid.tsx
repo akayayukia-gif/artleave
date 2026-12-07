@@ -66,7 +66,7 @@ export function Polaroid({
         )}
       </div>
       <div className="px-1 pt-2.5 pb-3.5">
-        <p className="truncate font-display text-lg">{name}</p>
+        <p className="truncate font-serif text-lg font-bold">{name}</p>
         {caption}
       </div>
       {children}

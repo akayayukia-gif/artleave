@@ -155,7 +155,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/histories">["s
                         <span className="block text-[0.7rem] font-bold text-ink-muted">
                           {it.targetType === "character" ? "キャラ" : "用語"}
                         </span>
-                        <span className="block truncate font-display text-lg">{it.targetLabel}</span>
+                        <span className="block truncate font-serif text-lg font-bold">{it.targetLabel}</span>
                       </span>
                       <ActionBadge action={it.action} />
                       <span className="hidden min-w-0 flex-1 truncate text-sm md:block">

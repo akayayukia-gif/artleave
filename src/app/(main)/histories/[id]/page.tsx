@@ -56,7 +56,7 @@ async function Detail({ params }: { params: PageProps<"/histories/[id]">["params
             {kind} ── {dateTimeLabel(h.changedAt)}
           </p>
           <h1 className="mt-1 flex flex-wrap items-center gap-3">
-            <span className="font-display text-3xl">{h.targetLabel}</span>
+            <span className="font-serif text-3xl font-bold">{h.targetLabel}</span>
             <ActionBadge action={h.action} />
           </h1>
           {h.targetExists && (

@@ -321,7 +321,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
               <div data-riffle className="book-leaf is-forward" aria-hidden="true">
                 <div className="face book-cover">
                   <div>
-                    <p className="logo-script text-5xl">Artリーブ</p>
+                    <p className="font-serif text-4xl font-bold tracking-widest">Artリーブ</p>
                     <p className="mt-3 text-xs tracking-[0.5em]">CHARACTER ALBUM</p>
                   </div>
                 </div>
@@ -464,10 +464,8 @@ function LeftPage({ c, no }: { c: BookCharacter; no: number }) {
             <PortraitPlaceholder seed={c.id} label={`${c.name}（イラスト未登録）`} />
           )}
         </div>
-        <div className="absolute right-4 bottom-3.5 left-4 flex justify-between gap-2">
-          <span className={`truncate ${main?.caption ? "font-serif" : "font-display text-lg"}`}>
-            {main?.caption || c.name}
-          </span>
+        <div className="absolute right-4 bottom-3.5 left-4 flex justify-between gap-2 font-serif">
+          <span className="truncate">{main?.caption || c.name}</span>
           <span className="shrink-0 self-center font-sans text-[0.7rem] text-ink-muted">
             {main ? main.kindLabel : "イラスト未登録"}
           </span>
@@ -516,9 +514,7 @@ function RightPage({
         CHARACTER FILE&nbsp;&nbsp;No.{String(no).padStart(3, "0")}
       </p>
       <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h2 className="heading-film heading-film-ink font-display font-normal text-[clamp(2.2rem,4vw,3.4rem)] text-ink">
-          {c.name}
-        </h2>
+        <h2 className="heading-film heading-film-ink text-[clamp(2.2rem,4vw,3.4rem)] text-ink">{c.name}</h2>
         {c.nameKana && <span className="font-serif text-lg tracking-widest text-kana">{c.nameKana}</span>}
       </div>
       {meta && <p className="text-sm tracking-wide text-ink-muted">{meta}</p>}
