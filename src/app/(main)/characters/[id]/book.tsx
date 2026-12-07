@@ -546,7 +546,17 @@ function RightPage({
           )}
           {c.terms.length > 0 && (
             <Section title="関連用語">
-              <span className="font-sans text-sm">{c.terms.map((t) => t.name).join("、")}</span>
+              <span className="flex flex-wrap gap-x-4 gap-y-1 font-sans text-sm">
+                {c.terms.map((t) => (
+                  <Link
+                    key={t.id}
+                    href={`/terms/${t.id}`}
+                    className="border-b-[1.5px] border-ink font-bold hover:text-ok"
+                  >
+                    {t.name} ›
+                  </Link>
+                ))}
+              </span>
             </Section>
           )}
         </>
