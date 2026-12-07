@@ -144,7 +144,7 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 | O02 | PUT | /public-settings | 公開設定更新（将来） | F-15 | ○ |
 | O03 | GET | /public/{slug} | 公開ページデータ（将来） | F-15 | |
 | O04 | POST | /public/{slug}/unlock | 限定公開のパスワード認証（将来） | F-15 | |
-| Q01 | POST | /consistency-checks | 矛盾チェック実行（ルールは即時、AIは任意で非同期）（将来） | F-16 | ○ |
+| Q01 | POST | /consistency-checks | 矛盾チェック実行（自作のルールで即時）（将来） | F-16 | ○ |
 | Q02 | GET | /consistency-checks/{id} | 矛盾チェック結果取得（将来） | F-16 | ○ |
 | Z01 | GET | /health | 稼働確認（外部監視用） | — | |
 
@@ -475,8 +475,6 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 
 S02 PATCH /settings：`{ "theme": "light" }` 値は dark／light（将来追加分も同じ項目で扱う）。
 
-将来（F-16）は`{ "aiCheckEnabled": true }`も受け付ける。trueにした時点の日時を`ai_check_consented_at`に記録し、falseにしたら以後は外部に送らない。
-
 ---
 
 ### 4.11 変更履歴（F-13）
@@ -554,24 +552,20 @@ S02 PATCH /settings：`{ "theme": "light" }` 値は dark／light（将来追加�
 
 ### 4.14 矛盾検知（F-16、将来）
 
-チェックは2段階で行う。ルールチェック（自作）はその場で終わるため即座に結果を返し、AIチェック（Gemini API）は利用者が設定でオンにしている場合のみ、後から非同期で実行する。
+自作のルールチェックだけで行い、その場で結果を返す。外部のサービスには何も送らず、AIも使わない。
 
 #### Q01 POST /consistency-checks
 
 リクエスト：`{ "targetType": "character", "targetId": "c1..." }`（targetTypeは character／term／episode）
 
-レスポンス
-- AIチェックがオフ：201。ルールチェックの結果を含め、`status: "completed"`で返す
-- AIチェックがオン：202。ルールチェックの結果を含め、`status: "pending"`で返す。AIの結果はQ02で取得する
+レスポンス：201。`status: "completed"`と指摘の一覧を返す
 
 ```json
 {
   "id": "q1...",
-  "status": "pending",
-  "useAi": true,
+  "status": "completed",
   "findings": [
     {
-      "source": "rule",
       "ruleId": "R-02",
       "severity": "warning",
       "message": "プロフィールでは「青い瞳」ですが、カラーパレットの瞳の色（#C03A3A）は赤系です",
@@ -582,22 +576,9 @@ S02 PATCH /settings：`{ "theme": "light" }` 値は dark／light（将来追加�
 }
 ```
 
-| 制限 | 内容 |
-|---|---|
-| 同時実行 | 同じ対象のAIチェックが`pending`／`running`の間は、新しく依頼しても既存のIDを返す |
-| AIチェックの回数 | 1ユーザーあたり1分に1回・1日50回まで（Gemini無料枠の回数制限に余裕を持たせるため）。超えた場合はルールチェックのみ実行し、`aiError`に理由を入れる |
-
 #### Q02 GET /consistency-checks/{id}
 
-`status`（pending／running／completed／partial）と`findings`を返す。AIの指摘は`source: "ai"`で、`ruleId`の代わりに根拠となった既存設定の引用（`quote`）を持つ。`partial`のときは`aiError`（例：「AIチェックの回数制限に達しました。時間をおいて再実行してください」）を返す。
-
-#### AIチェックで外部に送る内容
-
-| 送る | 送らない |
-|---|---|
-| 対象と、関連するキャラ・用語・エピソードの名前と文章、カラーパレットの用途と色、マネキンの数値 | 画像、メールアドレス・表示名などのアカウント情報、ほかの利用者のデータ |
-
-Gemini APIの無料枠では送った内容がGoogleのサービス改善に使われるため、設定画面（SC-80）でこの点を説明し、同意した利用者のみAIチェックをオンにできる（S02で`aiCheckEnabled: true`を送るとき、同意日時を記録する）。
+過去に実行したチェックの`status`（completed／failed）と`findings`を返す。
 
 ---
 
