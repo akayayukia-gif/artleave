@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/server/dal";
 import { NotFoundError } from "@/server/errors";
 import { listCharacterPicks } from "@/server/services/character-service";
-import { getTerm, listTermOptions } from "@/server/services/term-service";
+import { getTerm } from "@/server/services/term-service";
 import { TermForm } from "../../term-form";
 
 export const metadata: Metadata = { title: "用語を編集" };
@@ -25,31 +25,13 @@ export default function EditTermPage({ params }: PageProps<"/terms/[id]/edit">) 
 async function Form({ params }: { params: PageProps<"/terms/[id]/edit">["params"] }) {
   const { id } = await params;
   const user = await getCurrentUser();
-  const [t, options, characters] = await Promise.all([
+  const [t, characters] = await Promise.all([
     getTerm(user.id, id).catch((e) => {
       if (e instanceof NotFoundError) notFound();
       throw e;
     }),
-    listTermOptions(user.id),
     listCharacterPicks(user.id),
   ]);
-  // 自分自身と自分の下の階層は、親に選べない
-  const blocked = new Set([t.id]);
-  let inside = false;
-  let baseDepth = 0;
-  const parents = options.filter((o) => {
-    if (o.id === t.id) {
-      inside = true;
-      baseDepth = o.depth;
-      return false;
-    }
-    if (inside && o.depth > baseDepth) {
-      blocked.add(o.id);
-      return false;
-    }
-    inside = false;
-    return true;
-  });
   return (
     <TermForm
       initial={{
@@ -59,7 +41,6 @@ async function Form({ params }: { params: PageProps<"/terms/[id]/edit">["params"
         parentId: t.parentId,
         characterIds: t.characters.map((c) => c.id),
       }}
-      parents={parents}
       characters={characters}
     />
   );

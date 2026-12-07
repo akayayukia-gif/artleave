@@ -8,12 +8,10 @@ import { saveTerm, type TermFormState } from "./actions";
 
 // SC-31 用語の作成・編集。キャラ作成と同じ「紙の記入用紙」の形。関連キャラは絵で選ぶ。
 
-type Option = { id: string; name: string; depth: number };
 type Pick = { id: string; name: string; thumbnailUrl: string | null };
 
 export function TermForm({
   initial,
-  parents,
   characters,
 }: {
   initial: {
@@ -23,7 +21,6 @@ export function TermForm({
     parentId: string | null;
     characterIds: string[];
   };
-  parents: Option[];
   characters: Pick[];
 }) {
   const [state, action, pending] = useActionState<TermFormState, FormData>(saveTerm, {});
@@ -48,42 +45,16 @@ export function TermForm({
       </div>
       <div className="space-y-6">
         <FormMessage message={state.message} />
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Field
-            label="用語名＊"
-            name="name"
-            required
-            maxLength={100}
-            defaultValue={initial.name}
-            errors={err("name")}
-          />
-          <div className="space-y-1">
-            <label htmlFor="parentId" className="block text-xs font-medium text-ink">
-              親の用語
-            </label>
-            <select
-              id="parentId"
-              name="parentId"
-              defaultValue={initial.parentId ?? ""}
-              aria-invalid={err("parentId") ? true : undefined}
-              className="w-full border-0 border-b-[1.5px] border-ink bg-transparent px-0 py-2 text-base text-ink outline-none focus:border-ok aria-invalid:border-danger"
-            >
-              <option value="">（一番上の階層）</option>
-              {parents.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {"　".repeat(p.depth)}
-                  {p.depth > 0 ? "└ " : ""}
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            {err("parentId") ? (
-              <p className="text-xs font-medium text-danger">{err("parentId")?.[0]}</p>
-            ) : (
-              <p className="text-xs text-ink-muted">例：「白銀騎士団」の親は「アルディア王国」</p>
-            )}
-          </div>
-        </div>
+        {/* 親は、作成時だけ「＋ この下に追加」から受け取る。後から変えるときはツリーのドラッグで行う */}
+        {!initial.id && initial.parentId && <input type="hidden" name="parentId" value={initial.parentId} />}
+        <Field
+          label="用語名＊"
+          name="name"
+          required
+          maxLength={100}
+          defaultValue={initial.name}
+          errors={err("name")}
+        />
         <div className="space-y-1">
           <label htmlFor="description" className="block text-xs font-medium text-ink">
             説明

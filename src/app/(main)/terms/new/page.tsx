@@ -32,7 +32,6 @@ async function Form({ searchParams }: { searchParams: PageProps<"/terms/new">["s
   return (
     <TermForm
       initial={{ name: "", description: "", parentId: parent, characterIds: [] }}
-      parents={parents}
       characters={characters}
     />
   );

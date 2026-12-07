@@ -27,7 +27,8 @@ export async function saveTerm(_prev: TermFormState, formData: FormData): Promis
   const data = {
     name: text(formData, "name"),
     description: text(formData, "description"),
-    parentId: text(formData, "parentId") || null,
+    // 親はフォームにあるとき（作成時）だけ渡す。編集では今の親のまま
+    ...(formData.has("parentId") ? { parentId: text(formData, "parentId") || null } : {}),
     characterIds: formData
       .getAll("characterIds")
       .filter((v): v is string => typeof v === "string" && v !== ""),
