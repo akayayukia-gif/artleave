@@ -1,9 +1,20 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
-import { loginSchema, signupSchema } from "@/schemas/auth";
+import {
+  loginSchema,
+  passwordResetConfirmSchema,
+  passwordResetRequestSchema,
+  signupSchema,
+} from "@/schemas/auth";
 import { EmailAlreadyRegisteredError, registerUser } from "@/server/services/auth-service";
+import {
+  InvalidResetTokenError,
+  requestPasswordReset,
+  resetPassword,
+} from "@/server/services/password-reset-service";
 
 export type FormState = {
   /** フォーム全体のエラー（画面上部に表示） */
@@ -12,6 +23,8 @@ export type FormState = {
   fieldErrors?: Record<string, string[] | undefined>;
   /** エラー時に入力内容を残すための値（パスワードは返さない） */
   values?: Record<string, string>;
+  /** 処理が終わった（再設定メールの送信後など） */
+  done?: boolean;
 };
 
 function text(formData: FormData, name: string) {
@@ -83,4 +96,36 @@ export async function signup(_prev: FormState, formData: FormData): Promise<Form
 
 export async function logout() {
   await signOut({ redirectTo: "/login" });
+}
+
+// SC-03 再設定メールの送信。登録されていないアドレスでも同じ表示にする
+export async function sendResetMail(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = { email: text(formData, "email") };
+  const parsed = passwordResetRequestSchema.safeParse(values);
+  if (!parsed.success) {
+    return { fieldErrors: parsed.error.flatten().fieldErrors, values };
+  }
+  await requestPasswordReset(parsed.data.email, process.env.AUTH_URL ?? "http://localhost:3000");
+  return { done: true, values };
+}
+
+// SC-04 新しいパスワードの設定。終わったらログイン画面へ
+export async function setNewPassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = passwordResetConfirmSchema.safeParse({
+    token: text(formData, "token"),
+    password: text(formData, "password"),
+    passwordConfirm: text(formData, "passwordConfirm"),
+  });
+  if (!parsed.success) {
+    return { fieldErrors: parsed.error.flatten().fieldErrors };
+  }
+  try {
+    await resetPassword(parsed.data.token, parsed.data.password);
+  } catch (e) {
+    if (e instanceof InvalidResetTokenError) {
+      redirect(`/password-reset/${encodeURIComponent(parsed.data.token)}`);
+    }
+    throw e;
+  }
+  redirect("/login?reset=1");
 }
