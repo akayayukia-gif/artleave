@@ -461,3 +461,16 @@ body::after {
     padding: 28px 22px 48px;
   }
 }
+
+/* 閉じた本：表紙だけを真ん中に置き、厚みも右半分だけにする（開くと元に戻る） */
+.book.is-closed {
+  outline: none;
+  transform: translateX(-25%);
+}
+.book.is-closed::before {
+  left: calc(50% - 2px);
+}
+.book.is-closed:has(button:hover) [data-cover] {
+  transform: rotateY(-10deg);
+  transition: transform 0.25s ease-out;
+}
