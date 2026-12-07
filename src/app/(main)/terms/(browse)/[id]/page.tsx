@@ -58,7 +58,7 @@ async function Detail({ params }: { params: PageProps<"/terms/[id]">["params"] }
 
       <h2 className="heading-film heading-film-ink mt-4 text-4xl text-ink sm:text-5xl">{t.name}</h2>
       {t.description ? (
-        <p className="mt-5 font-serif leading-loose whitespace-pre-wrap">{t.description}</p>
+        <p className="prose-text mt-5 leading-loose whitespace-pre-wrap">{t.description}</p>
       ) : (
         <p className="mt-5 text-sm text-ink-muted">説明はまだありません。「編集」から書き足せます。</p>
       )}

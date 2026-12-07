@@ -65,7 +65,7 @@ export function TermForm({
             rows={7}
             maxLength={20000}
             defaultValue={initial.description}
-            className="w-full resize-y border border-ink/30 bg-transparent p-3 font-serif leading-loose text-ink outline-none focus:border-ok"
+            className="w-full resize-y border border-ink/30 bg-transparent p-3 leading-loose text-ink outline-none focus:border-ok"
           />
         </div>
 

@@ -466,7 +466,7 @@ function LeftPage({ c, no }: { c: BookCharacter; no: number }) {
           )}
         </div>
         <div className="absolute right-4 bottom-3.5 left-4 flex justify-between gap-2 font-serif">
-          <span className="truncate">{main?.caption || c.name}</span>
+          <span className={`truncate ${main?.caption ? "prose-text" : ""}`}>{main?.caption || c.name}</span>
           <span className="shrink-0 self-center font-sans text-[0.7rem] text-ink-muted">
             {main ? main.kindLabel : "イラスト未登録"}
           </span>
@@ -624,7 +624,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-5 border-t border-ink/20 pt-4">
       <h3 className="mb-1.5 font-serif text-[0.95rem] font-semibold tracking-[0.24em]">{title}</h3>
-      <p className="font-serif text-[0.95rem] leading-loose whitespace-pre-wrap">{children}</p>
+      <p className="prose-text text-[0.95rem] leading-loose whitespace-pre-wrap">{children}</p>
     </section>
   );
 }
