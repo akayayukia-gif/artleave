@@ -143,6 +143,8 @@
     "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo,
     sans-serif;
   --font-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", YuMincho, serif;
+  /* キャラ名・用語名の見出し。極太で丸みのある字体（読み込めないときはゴシックの太字） */
+  --font-display: "Dela Gothic One", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
 }
 
 body {
@@ -187,6 +189,20 @@ body::after {
 }
 
 @layer components {
+  /* ロゴ「Artリーブ」：手書き風の斜めの白文字に、黒いふち。英字は Kaushan Script、かなは Yusei Magic */
+  .logo-script {
+    display: inline-block;
+    font-family: "Kaushan Script", "Yusei Magic", var(--font-sans);
+    font-weight: 400;
+    color: #ffffff;
+    -webkit-text-stroke: 0.14em var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0.06em 0.08em 0 var(--ink);
+    transform: rotate(-4deg);
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+
   /* 色を少しずらして重ねた明朝の見出し */
   .heading-film {
     font-family: var(--font-serif);

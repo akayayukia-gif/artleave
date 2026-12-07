@@ -63,7 +63,7 @@ export function CharacterForm({
               <PortraitPlaceholder seed={initial.id ?? "new"} label="イラスト未登録" />
             )}
           </div>
-          <p className="absolute bottom-3 left-4 max-w-[85%] truncate font-serif text-lg font-bold text-ink">
+          <p className="absolute bottom-3 left-4 max-w-[85%] truncate font-display text-lg text-ink">
             {name || "名前未入力"}
           </p>
         </div>

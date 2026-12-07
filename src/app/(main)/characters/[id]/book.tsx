@@ -321,7 +321,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
               <div data-riffle className="book-leaf is-forward" aria-hidden="true">
                 <div className="face book-cover">
                   <div>
-                    <p className="font-serif text-4xl font-bold tracking-widest">Artリーブ</p>
+                    <p className="logo-script text-5xl">Artリーブ</p>
                     <p className="mt-3 text-xs tracking-[0.5em]">CHARACTER ALBUM</p>
                   </div>
                 </div>
@@ -464,8 +464,10 @@ function LeftPage({ c, no }: { c: BookCharacter; no: number }) {
             <PortraitPlaceholder seed={c.id} label={`${c.name}（イラスト未登録）`} />
           )}
         </div>
-        <div className="absolute right-4 bottom-3.5 left-4 flex justify-between gap-2 font-serif">
-          <span className="truncate">{main?.caption || c.name}</span>
+        <div className="absolute right-4 bottom-3.5 left-4 flex justify-between gap-2">
+          <span className={`truncate ${main?.caption ? "font-serif" : "font-display text-lg"}`}>
+            {main?.caption || c.name}
+          </span>
           <span className="shrink-0 self-center font-sans text-[0.7rem] text-ink-muted">
             {main ? main.kindLabel : "イラスト未登録"}
           </span>
@@ -514,7 +516,9 @@ function RightPage({
         CHARACTER FILE&nbsp;&nbsp;No.{String(no).padStart(3, "0")}
       </p>
       <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h2 className="heading-film heading-film-ink text-[clamp(2.2rem,4vw,3.4rem)] text-ink">{c.name}</h2>
+        <h2 className="heading-film heading-film-ink font-display font-normal text-[clamp(2.2rem,4vw,3.4rem)] text-ink">
+          {c.name}
+        </h2>
         {c.nameKana && <span className="font-serif text-lg tracking-widest text-kana">{c.nameKana}</span>}
       </div>
       {meta && <p className="text-sm tracking-wide text-ink-muted">{meta}</p>}
@@ -605,14 +609,13 @@ function RightPage({
 
       {tab === "history" && (
         <Section title="履歴">
-          <span className="font-sans text-sm leading-loose">
+          <span className="block font-sans text-sm leading-loose">
             登録日：{new Date(c.createdAt).toLocaleString("ja-JP", { dateStyle: "long", timeStyle: "short" })}
             <br />
             最終更新：
             {new Date(c.updatedAt).toLocaleString("ja-JP", { dateStyle: "long", timeStyle: "short" })}
-            <br />
-            <span className="text-ink-muted">変更の一覧と差分は、変更履歴（F-13）で表示予定です。</span>
           </span>
+          <RecentHistory characterId={c.id} />
         </Section>
       )}
       <Folio n={no * 2 + 11} />
@@ -626,5 +629,60 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h3 className="mb-1.5 font-serif text-[0.95rem] font-semibold tracking-[0.24em]">{title}</h3>
       <p className="font-serif text-[0.95rem] leading-loose whitespace-pre-wrap">{children}</p>
     </section>
+  );
+}
+
+/** 履歴タブ：このキャラの最近の変更（5件）。押すと変更の中身（SC-61）へ */
+function RecentHistory({ characterId }: { characterId: string }) {
+  const [items, setItems] = useState<
+    | {
+        id: string;
+        action: "create" | "update" | "delete" | "restore";
+        changedFields: string[];
+        changedAt: string;
+      }[]
+    | null
+  >(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/v1/histories?targetId=${characterId}&perPage=5`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d) => alive && setItems(d.items))
+      .catch(() => alive && setItems([]));
+    return () => {
+      alive = false;
+    };
+  }, [characterId]);
+  const label = { create: "作成", update: "更新", delete: "削除", restore: "復元" } as const;
+  if (items === null) return <span className="mt-3 block text-sm text-ink-muted">読み込んでいます…</span>;
+  return (
+    <span className="mt-3 block font-sans text-sm">
+      {items.length === 0 ? (
+        <span className="text-ink-muted">まだ履歴はありません</span>
+      ) : (
+        <span className="block divide-y divide-ink/10 border-y border-ink/20">
+          {items.map((h) => (
+            <Link key={h.id} href={`/histories/${h.id}`} className="flex gap-3 py-1.5 hover:bg-ink/5">
+              <span className="w-24 shrink-0 text-ink-muted">
+                {new Date(h.changedAt).toLocaleString("ja-JP", {
+                  month: "numeric",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+              <span className="w-10 shrink-0 font-bold">{label[h.action]}</span>
+              <span className="min-w-0 truncate">{h.changedFields.join("・")}</span>
+            </Link>
+          ))}
+        </span>
+      )}
+      <Link
+        href={`/histories?targetId=${characterId}`}
+        className="mt-2 inline-block font-bold text-ok hover:underline"
+      >
+        このキャラの履歴をすべて見る ›
+      </Link>
+    </span>
   );
 }
