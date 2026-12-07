@@ -58,7 +58,8 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
   const [left, setLeft] = useState(initial);
   const [right, setRight] = useState<{ c: BookCharacter; tab: Tab }>({ c: initial, tab: "profile" });
   const [leaf, setLeaf] = useState<Leaf | null>(null);
-  const [intro, setIntro] = useState<"pending" | "riffle" | "done">("pending");
+  // pending：準備中／closed：閉じた本（押すと開く）／riffle：開く演出中／done：開いた
+  const [intro, setIntro] = useState<"pending" | "closed" | "riffle" | "done">("pending");
   const [toast, setToast] = useState<string>();
   const [managing, setManaging] = useState(false);
   const leafRef = useRef<HTMLDivElement>(null);
@@ -81,7 +82,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
     } catch {
       // 保存できない環境では毎回軽く開くだけにする
     }
-    setIntro(riffle ? "riffle" : "done");
+    setIntro(riffle ? "closed" : "done");
     if (!riffle && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       bookRef.current?.animate(
         [
@@ -93,24 +94,33 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
     }
   }, []);
 
-  // 表紙 → 白紙のページ6枚 → そのキャラの左ページ、の順にめくる
+  // 閉じた本を出すとき：下からふわっと置く
+  useLayoutEffect(() => {
+    if (intro !== "closed" || !bookRef.current) return;
+    bookRef.current.animate(
+      [
+        { opacity: 0, transform: "translateX(-25%) translateY(18px) scale(.98)" },
+        { opacity: 1, transform: "translateX(-25%)" },
+      ],
+      { duration: 360, easing: "ease-out" },
+    );
+  }, [intro]);
+
+  // 表紙をめくりながら本を真ん中へ寄せ → 白紙のページ6枚 → そのキャラの左ページ、の順にめくる
   useLayoutEffect(() => {
     if (intro !== "riffle" || !bookRef.current) return;
     const leaves = [...bookRef.current.querySelectorAll<HTMLElement>("[data-riffle]")];
     const anims: Animation[] = [];
     const timers: number[] = [];
     anims.push(
-      bookRef.current.animate(
-        [
-          { opacity: 0, transform: "translateY(16px) scale(.98)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 260, easing: "ease-out" },
-      ),
+      bookRef.current.animate([{ transform: "translateX(-25%)" }, { transform: "none" }], {
+        duration: 520,
+        easing: "cubic-bezier(.5,.1,.3,1)",
+      }),
     );
     leaves.forEach((el, i) => {
-      const delay = i === 0 ? 220 : 480 + (i - 1) * 60;
-      const dur = i === 0 ? 420 : 330;
+      const delay = i === 0 ? 0 : 420 + (i - 1) * 60;
+      const dur = i === 0 ? 560 : 330;
       el.style.zIndex = String(40 - i);
       anims.push(
         el.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }], {
@@ -157,6 +167,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
   }, [leaf]);
 
   const busy = intro !== "done" || leaf !== null;
+  const open = () => setIntro((s) => (s === "closed" ? "riffle" : s));
   const skip = useCallback(() => {
     for (const a of running.current) a.finish();
   }, []);
@@ -236,6 +247,13 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (document.querySelector("dialog[open]")) return;
+      if (intro === "closed") {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+        return;
+      }
       if (busy) return skip();
       if (e.key === "ArrowRight") void go(next, "forward");
       if (e.key === "ArrowLeft") void go(prev, "backward");
@@ -286,8 +304,13 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
       <fieldset
         aria-label={`${current.name}のページ`}
         className="book-stage m-0 min-w-0 border-0 p-0 py-4 lg:mr-12"
-        onKeyDownCapture={() => busy && skip()}
+        onKeyDownCapture={() => intro !== "closed" && busy && skip()}
         onClickCapture={(e) => {
+          if (intro === "closed") {
+            e.stopPropagation();
+            open();
+            return;
+          }
           if (busy) {
             e.stopPropagation();
             skip();
@@ -304,11 +327,11 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
       >
         <div
           ref={bookRef}
-          className={`book mx-auto max-w-[1180px] ${intro === "pending" ? "book-pending" : ""}`}
+          className={`book mx-auto max-w-[1180px] ${intro === "pending" ? "book-pending" : ""} ${intro === "closed" ? "is-closed" : ""}`}
         >
           <div
             className="book-page is-left"
-            style={intro === "riffle" ? { visibility: "hidden" } : undefined}
+            style={intro === "riffle" || intro === "closed" ? { visibility: "hidden" } : undefined}
           >
             <LeftPage c={left} no={noOf(left)} />
           </div>
@@ -316,9 +339,15 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
             <RightPage c={right.c} tab={right.tab} no={noOf(right.c)} onCopy={setToast} />
           </div>
 
-          {intro === "riffle" && (
+          {(intro === "riffle" || intro === "closed") && (
             <>
-              <div data-riffle className="book-leaf is-forward" aria-hidden="true">
+              <div
+                data-riffle
+                data-cover
+                className="book-leaf is-forward"
+                style={{ zIndex: 40 }}
+                aria-hidden="true"
+              >
                 <div className="face book-cover">
                   <div>
                     {/* biome-ignore lint/performance/noImgElement: めくりの演出中に読み込みを待たせないよう、そのまま出す */}
@@ -330,7 +359,13 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
               </div>
               {RIFFLE_PAGES.map((key, i) => (
                 // 白紙のページ。最後の1枚の裏が、そのキャラの左ページになる
-                <div key={key} data-riffle className="book-leaf is-forward" aria-hidden="true">
+                <div
+                  key={key}
+                  data-riffle
+                  className="book-leaf is-forward"
+                  style={{ zIndex: 39 - i }}
+                  aria-hidden="true"
+                >
                   <div className="face" />
                   <div className="face back">
                     {i === 5 && (
@@ -365,17 +400,31 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
             </div>
           )}
 
+          {/* 閉じた本：表紙を押すと開く */}
+          {intro === "closed" && (
+            <button
+              type="button"
+              onClick={open}
+              aria-label={`${current.name}のページをひらく`}
+              className="group absolute top-0 bottom-0 left-1/2 z-[45] w-1/2 cursor-pointer outline-offset-8"
+            >
+              <span className="absolute -bottom-14 left-1/2 -translate-x-1/2 bg-ink px-4 py-1.5 text-sm font-bold whitespace-nowrap text-[var(--btn-text)]">
+                タップしてひらく
+              </span>
+            </button>
+          )}
+
           {/* しおり */}
           <span
             aria-hidden="true"
-            className="absolute -top-2.5 left-[calc(50%-64px)] z-[6] hidden h-[220px] w-[30px] bg-ok shadow-[3px_3px_0_var(--edge)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_91%,0_100%)] min-[900px]:block"
+            className={`${intro === "closed" ? "invisible" : ""} absolute -top-2.5 left-[calc(50%-64px)] z-[6] hidden h-[220px] w-[30px] bg-ok shadow-[3px_3px_0_var(--edge)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_91%,0_100%)] min-[900px]:block`}
           />
 
           {/* インデックスタブ（広い画面では本の右端、狭い画面では上に並べる） */}
           <div
             role="tablist"
             aria-label="ページ"
-            className="order-first flex flex-wrap gap-1.5 min-[900px]:absolute min-[900px]:top-10 min-[900px]:-right-11 min-[900px]:z-[4] min-[900px]:flex-col min-[900px]:gap-2"
+            className={`${intro === "closed" ? "invisible" : ""} order-first flex flex-wrap gap-1.5 min-[900px]:absolute min-[900px]:top-10 min-[900px]:-right-11 min-[900px]:z-[4] min-[900px]:flex-col min-[900px]:gap-2`}
           >
             {TABS.map((t) => {
               const on = right.tab === t.id;
