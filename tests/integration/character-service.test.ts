@@ -93,7 +93,7 @@ describe.skipIf(!hasDb)("character-service・tag-service（DB使用）", async (
         tagIds: [],
         termIds: [],
       });
-      expect(c).toMatchObject({ name: "リリア", age: "17", tags: [], hasMannequin: false, episodeCount: 0 });
+      expect(c).toMatchObject({ name: "リリア", age: "17", tags: [], episodeCount: 0 });
       const h = await db.changeHistory.findMany({ where: { targetId: c.id } });
       expect(h).toHaveLength(1);
       expect(h[0]).toMatchObject({ action: "create", targetType: "character", targetLabel: "リリア" });

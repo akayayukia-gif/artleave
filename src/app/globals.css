@@ -491,3 +491,10 @@ body::after {
   background: var(--desk-deep);
   color: var(--paper);
 }
+
+/* 資料ボードの方眼（点） */
+.board-dots {
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, rgb(0 0 0 / 0.22) 1.5px, transparent 1.8px);
+  background-size: 28px 28px;
+}

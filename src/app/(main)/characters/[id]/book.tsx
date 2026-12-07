@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IllustrationManager } from "@/components/illustration-manager";
 import { PortraitPlaceholder } from "@/components/polaroid";
+import { ReferenceBoards } from "./reference-boards";
 
 // SC-11 キャラクター詳細（鑑賞モード）。図鑑の見開き1ページとして表示する（画面設計書 SC-11「本の演出」）。
 // - 初めて開くとき（タブを閉じるまでに1回）：表紙が開き、ページがパラパラめくれてから止まる
@@ -30,17 +31,16 @@ export type BookCharacter = {
     displayUrl: string;
   }[];
   paletteColors: { id: string; name: string | null; hex: string; usage: string }[];
-  hasMannequin: boolean;
   episodeCount: number;
   createdAt: string | Date;
   updatedAt: string | Date;
 };
 
-type Tab = "profile" | "palette" | "mannequin" | "history";
+type Tab = "profile" | "palette" | "boards" | "history";
 const TABS: { id: Tab; label: string; color: string }[] = [
   { id: "profile", label: "プロフィール", color: "var(--tab-1)" },
   { id: "palette", label: "カラーパレット", color: "var(--tab-2)" },
-  { id: "mannequin", label: "マネキン", color: "var(--tab-3)" },
+  { id: "boards", label: "参考資料", color: "var(--tab-3)" },
   { id: "history", label: "履歴", color: "var(--tab-4)" },
 ];
 const RIFFLE_PAGES = ["p1", "p2", "p3", "p4", "p5", "p6"];
@@ -637,14 +637,11 @@ function RightPage({
         </Section>
       )}
 
-      {tab === "mannequin" && (
-        <Section title="マネキン">
-          <span className="text-ink-muted">
-            {c.hasMannequin
-              ? "マネキンが作られています（表示は F-11 で追加予定）。"
-              : "まだマネキンが作られていません（F-11 で作成予定）。"}
-          </span>
-        </Section>
+      {tab === "boards" && (
+        <section className="mt-5 border-t border-ink/20 pt-4">
+          <h3 className="mb-1.5 font-serif text-[0.95rem] font-semibold tracking-[0.24em]">参考資料</h3>
+          <ReferenceBoards characterId={c.id} characterName={c.name} />
+        </section>
       )}
 
       {tab === "history" && (

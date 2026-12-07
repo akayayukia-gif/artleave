@@ -130,10 +130,17 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 | P03 | PATCH | /palette-colors/{id} | 色の更新 | F-10 | ○ |
 | P04 | DELETE | /palette-colors/{id} | 色の削除 | F-10 | ○ |
 | P05 | PUT | /characters/{id}/palette-colors/order | 並び順の一括更新 | F-10 | ○ |
-| M01 | GET | /poses | ポーズ一覧 | F-11 | ○ |
-| M02 | GET | /characters/{id}/mannequin | マネキン取得 | F-11 | ○ |
-| M03 | PUT | /characters/{id}/mannequin | マネキン作成・更新 | F-11 | ○ |
-| M04 | POST | /characters/{id}/mannequin/copy | 別キャラへ複製 | F-11 | ○ |
+| B01 | GET | /boards | 資料ボード一覧（?characterId=） | F-11 | ○ |
+| B02 | POST | /boards | ボード作成 | F-11 | ○ |
+| B03 | GET | /boards/{id} | ボード取得（貼ったものすべて） | F-11 | ○ |
+| B04 | PATCH | /boards/{id} | 名前・紐づくキャラの変更 | F-11 | ○ |
+| B05 | DELETE | /boards/{id} | ボード削除 | F-11 | ○ |
+| B06 | POST | /boards/{id}/items | 付箋・リンクを貼る | F-11 | ○ |
+| B07 | POST | /boards/{id}/images | 画像を貼る（multipart） | F-11 | ○ |
+| B08 | PUT／DELETE | /boards/{id}/characters/{characterId} | キャラを紐づける／外す | F-11 | ○ |
+| B09 | PATCH | /board-items/{id} | 移動・大きさ・回転・重なり順・中身の変更 | F-11 | ○ |
+| B10 | DELETE | /board-items/{id} | 貼ったものの削除 | F-11 | ○ |
+| B11 | GET | /board-items/{id}/file | 貼った画像の取得（?size=thumb／display） | F-11 | ○ |
 | S01 | GET | /settings | ユーザー設定取得 | F-12 | ○ |
 | S02 | PATCH | /settings | ユーザー設定更新 | F-12 | ○ |
 | H01 | GET | /histories | 変更履歴一覧 | F-13 | ○ |
@@ -276,7 +283,7 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 
 #### C05 DELETE /characters/{id}
 
-レスポンス 204。イラスト・パレット・マネキン・関係・紐づけはカスケード削除される。イラストの実ファイルは削除処理の後にストレージから削除する。削除前の内容（関連データ含む）を`action=delete`で記録する。
+レスポンス 204。イラスト・パレット・関係・紐づけ（資料ボードとの紐づけを含む。ボード自体は残る）はカスケード削除される。イラストの実ファイルは削除処理の後にストレージから削除する。削除前の内容（関連データ含む）を`action=delete`で記録する。
 
 #### C06 GET /characters/{id}/reference
 
@@ -291,8 +298,7 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
       "displayUrl": "...?size=display" }
   ],
   "paletteColors": [{ "name": "髪", "hex": "#C9D6FF", "usage": "hair" }],
-  "mannequin": { "heightCm": 158, "headRatio": 6.5, "bodyType": "slim",
-                 "skinColor": "#F6DCCB", "poseCode": "standing" }
+  "boards": [{ "id": "b1...", "name": "リリアの資料" }]
 }
 ```
 呼び出し時に`user_settings.sidebar_character_id`を更新し、次回サイドバーを開いたときに同じキャラを表示する。
@@ -447,27 +453,44 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 
 ---
 
-### 4.9 マネキン（F-11）
+### 4.9 資料ボード（F-11）
 
-#### M03 PUT /characters/{id}/mannequin
+#### B02 POST /boards
+
+`{ "name": "制服まわり", "characterIds": ["c1..."] }` 名前は1〜100文字。キャラは自分のものだけ（違えば400）。レスポンス 201（B03と同じ形）。
+
+#### B03 GET /boards/{id}
 
 ```json
-{ "heightCm": 158, "headRatio": 6.5, "bodyType": "slim", "skinColor": "#F6DCCB", "poseId": "ps1..." }
+{
+  "id": "b1...", "name": "制服まわり", "updatedAt": "2026-12-07T02:00:00Z",
+  "counts": { "image": 2, "note": 3, "link": 1 },
+  "characters": [{ "id": "c1...", "name": "リリア", "thumbnailUrl": "..." }],
+  "items": [
+    { "id": "t1...", "kind": "note", "x": 470, "y": 60, "width": 200, "height": 180,
+      "rotation": -2.1, "z": 3, "color": "pink", "text": "リボンは赤", "url": null, "title": null,
+      "thumbUrl": null, "displayUrl": null }
+  ]
+}
 ```
+`items` は重なり順（z の小さい順）。B01 は各ボードを `items` の代わりに `preview`（同じ内容）で返す。
 
-| 項目 | 検証 |
+#### B06 POST /boards/{id}/items
+
+| kind | 項目 |
 |---|---|
-| heightCm | 30〜300の整数 |
-| headRatio | 2.0〜10.0、小数第1位まで |
-| bodyType | slim／standard／muscular／plump |
-| skinColor | `#RRGGBB` |
-| poseId | ポーズマスタに存在すること |
+| note | x, y, width, height, rotation, color（pink／cyan／orange／lime／lilac）, text（2000文字まで） |
+| link | x, y, width, height, rotation, url（http(s)のみ、2000文字まで）, title（200文字まで） |
 
-存在しなければ作成、あれば更新する。レスポンス 200（`svg`にプレビュー用のシルエットSVGを含める）。
+座標は−20000〜20000、幅・高さは40〜4000。いちばん手前（z＝最大＋1）に置く。リンク先のページはサーバーから取りに行かない（SSRF対策）。
 
-#### M04 POST /characters/{id}/mannequin/copy
+#### B07 POST /boards/{id}/images
 
-`{ "targetCharacterId": "c2..." }` 複製先に既にマネキンがある場合は上書きする（上書き前の内容は履歴に残る）。
+multipart/form-data。`file`（複数可、10枚・各20MBまで、PNG／JPEG／WebP）、`x`・`y`（置く位置）。表示用（長辺1600px）とサムネイル（長辺400px）をWebPで保存し、写真の縁つきで幅280pxに並べる。
+
+#### B09 PATCH /board-items/{id}
+
+`x`、`y`、`width`、`height`、`rotation`、`order`（front＝いちばん手前／back＝いちばん奥）、`color`・`text`（付箋）、`title`・`url`（リンク）、`text`（画像のメモ）のうち変えるものだけ送る。種類に合わない項目は無視する。画面では、ドラッグを終えたときに1回だけ送る。
 
 ---
 
@@ -530,7 +553,7 @@ S02 PATCH /settings：`{ "theme": "light" }` 値は light（黄色ポップ、�
 #### X01 POST /exports
 
 ```json
-{ "characterIds": ["c1...", "c2..."], "format": "pdf", "include": ["profile", "illustrations", "palette", "mannequin"] }
+{ "characterIds": ["c1...", "c2..."], "format": "pdf", "include": ["profile", "illustrations", "palette"] }
 ```
 
 | 項目 | 説明 |

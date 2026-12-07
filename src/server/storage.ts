@@ -43,3 +43,8 @@ export async function writeUpload(relative: string, data: Uint8Array): Promise<v
 export function illustrationDir(userId: string, characterId: string, illustrationId: string): string {
   return path.posix.join(userId, characterId, illustrationId);
 }
+
+/** 資料ボードに貼った画像1枚分のフォルダ（UPLOAD_DIR からの相対パス） */
+export function boardItemDir(userId: string, boardId: string, itemId: string): string {
+  return path.posix.join(userId, "boards", boardId, itemId);
+}

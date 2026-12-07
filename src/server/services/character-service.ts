@@ -46,7 +46,6 @@ export type CharacterDetail = {
     displayUrl: string;
   }[];
   paletteColors: { id: string; name: string | null; hex: string; usage: string }[];
-  hasMannequin: boolean;
   episodeCount: number;
   createdAt: Date;
   updatedAt: Date;
@@ -65,7 +64,6 @@ const detailInclude = {
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     select: { id: true, name: true, hex: true, usage: true },
   },
-  mannequin: { select: { id: true } },
   _count: { select: { episodes: true } },
 } satisfies Prisma.CharacterInclude;
 
@@ -90,7 +88,6 @@ function toDetail(c: CharacterWithDetail): CharacterDetail {
       displayUrl: illustrationFileUrl(i.id, "display", updatedAt),
     })),
     paletteColors: c.paletteColors,
-    hasMannequin: c.mannequin !== null,
     episodeCount: c._count.episodes,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
@@ -352,10 +349,6 @@ export async function deleteCharacter(userId: string, id: string): Promise<{ fil
         thumbPath: true,
       },
     });
-    const mannequin = await tx.mannequin.findUnique({
-      where: { characterId: id },
-      select: { heightCm: true, headRatio: true, bodyType: true, skinColor: true, poseId: true },
-    });
     const before = {
       ...snapshot({
         ...current,
@@ -364,7 +357,6 @@ export async function deleteCharacter(userId: string, id: string): Promise<{ fil
       }),
       paletteColors: current.paletteColors.map(({ name, hex, usage }) => ({ name, hex, usage })),
       illustrations: illustrations.map(({ kindLabel, caption }) => ({ kindLabel, caption })),
-      mannequin: mannequin && { ...mannequin, headRatio: Number(mannequin.headRatio) },
     };
     await tx.character.delete({ where: { id } });
     await recordHistory(tx, {

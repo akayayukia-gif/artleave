@@ -31,6 +31,7 @@ model User {
   histories         ChangeHistory[]
   publicSetting     PublicSetting?
   consistencyChecks ConsistencyCheck[]
+  boards            Board[]
 
   @@map("users")
 }
@@ -86,7 +87,7 @@ model Character {
   relationsTo      Relationship[]            @relation("RelationTo")
   nodePosition     RelationshipNodePosition?
   paletteColors    PaletteColor[]
-  mannequin        Mannequin?
+  boards           BoardCharacter[]
   sidebarOf        UserSetting[]             @relation("SidebarCharacter")
 
   @@index([userId, updatedAt(sort: Desc)])
@@ -271,34 +272,57 @@ model PaletteColor {
   @@map("palette_colors")
 }
 
-// T16 ポーズマスタ（初期データはマイグレーションSQLで投入）
-model Pose {
-  id          String      @id @default(uuid()) @db.Uuid
-  code        String      @unique @db.VarChar(30)
-  name        String      @db.VarChar(50)
-  svgTemplate String      @map("svg_template")
-  sortOrder   Int         @map("sort_order")
-  mannequins  Mannequin[]
+// T16 資料ボード（参考資料を画像・付箋・リンクで自由に貼る。マネキンの代わり）
+model Board {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  name       String           @db.VarChar(100)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items      BoardItem[]
+  characters BoardCharacter[]
 
-  @@map("poses")
+  @@index([userId, updatedAt])
+  @@map("boards")
 }
 
-// T17 マネキン（キャラクターと1対1）
-model Mannequin {
-  id          String    @id @default(uuid()) @db.Uuid
-  characterId String    @unique @map("character_id") @db.Uuid
-  heightCm    Int       @default(160) @map("height_cm") @db.SmallInt
-  headRatio   Decimal   @default(7.0) @map("head_ratio") @db.Decimal(3, 1)
-  bodyType    String    @default("standard") @map("body_type") @db.VarChar(20)
-  skinColor   String    @default("#F2D3BE") @map("skin_color") @db.Char(7)
-  poseId      String    @map("pose_id") @db.Uuid
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
-  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
-  pose        Pose      @relation(fields: [poseId], references: [id], onDelete: Restrict)
+// T17 ボードに貼ったもの（image：画像／note：付箋／link：リンク）
+model BoardItem {
+  id          String   @id @default(uuid()) @db.Uuid
+  boardId     String   @map("board_id") @db.Uuid
+  kind        String   @db.VarChar(10)
+  x           Int
+  y           Int
+  width       Int
+  height      Int
+  rotation    Float    @default(0) @db.Real
+  z           Int      @default(0)
+  color       String?  @db.VarChar(20)
+  text        String?  @db.VarChar(2000)
+  url         String?  @db.VarChar(2000)
+  title       String?  @db.VarChar(200)
+  displayPath String?  @map("display_path") @db.VarChar(500)
+  thumbPath   String?  @map("thumb_path") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  board       Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
 
-  @@index([poseId])
-  @@map("mannequins")
+  @@index([boardId, z])
+  @@map("board_items")
+}
+
+// ボードとキャラの紐づけ（多対多）
+model BoardCharacter {
+  boardId     String    @map("board_id") @db.Uuid
+  characterId String    @map("character_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  board       Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([boardId, characterId])
+  @@index([characterId])
+  @@map("board_characters")
 }
 
 // T18 変更履歴（対象削除後も残すため target_id は外部キーにしない）
