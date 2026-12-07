@@ -400,3 +400,21 @@ export async function listCharacterSuggestions(
     [...new Set(xs.filter((x): x is string => Boolean(x)))].sort((a, b) => a.localeCompare(b, "ja"));
   return { species: uniq(rows.map((r) => r.species)), factions: uniq(rows.map((r) => r.faction)) };
 }
+
+/** キャラを選ぶ欄（用語の関連キャラなど）向けの一覧。絵で選べるよう、メインイラストのサムネイルを付ける */
+export async function listCharacterPicks(
+  userId: string,
+): Promise<{ id: string; name: string; thumbnailUrl: string | null }[]> {
+  const rows = await db.character.findMany({
+    where: { userId },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, mainIllustration: { select: { id: true, updatedAt: true } } },
+  });
+  return rows.map((c) => ({
+    id: c.id,
+    name: c.name,
+    thumbnailUrl: c.mainIllustration
+      ? illustrationFileUrl(c.mainIllustration.id, "thumb", c.mainIllustration.updatedAt)
+      : null,
+  }));
+}
