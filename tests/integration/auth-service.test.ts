@@ -21,7 +21,7 @@ describe.skipIf(!hasDb)("auth-service（DB使用）", async () => {
     await db.user.deleteMany({ where: { email: { startsWith: prefix } } });
   });
 
-  it("登録するとユーザーとダークテーマの設定が作られ、パスワードはハッシュで保存される", async () => {
+  it("登録するとユーザーと黄色の標準テーマの設定が作られ、パスワードはハッシュで保存される", async () => {
     const user = await registerUser({
       displayName: "テスト",
       email: email("a"),
@@ -29,7 +29,7 @@ describe.skipIf(!hasDb)("auth-service（DB使用）", async () => {
       passwordConfirm: "abcd1234",
     });
     const saved = await db.user.findUniqueOrThrow({ where: { id: user.id }, include: { settings: true } });
-    expect(saved.settings?.theme).toBe("dark");
+    expect(saved.settings?.theme).toBe("light");
     expect(saved.passwordHash).not.toContain("abcd1234");
     expect(saved.passwordHash.startsWith("$argon2id$")).toBe(true);
   });

@@ -38,7 +38,7 @@ model User {
 // T02 ユーザー設定
 model UserSetting {
   userId             String     @id @map("user_id") @db.Uuid
-  theme              String     @default("dark") @db.VarChar(20)
+  theme              String     @default("light") @db.VarChar(20)
   sidebarCharacterId String?    @map("sidebar_character_id") @db.Uuid
   updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz
   user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)

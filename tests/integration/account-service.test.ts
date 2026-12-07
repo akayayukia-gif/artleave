@@ -9,9 +9,8 @@ const prefix = `itest-account-${Date.now()}`;
 describe.skipIf(!hasDb)("account-service（DB使用）", async () => {
   const { db } = await import("@/server/db");
   const { registerUser, verifyCredentials } = await import("@/server/services/auth-service");
-  const { getAccount, updateDisplayName, changePassword, WrongPasswordError } = await import(
-    "@/server/services/account-service"
-  );
+  const { getAccount, getTheme, updateTheme, updateDisplayName, changePassword, WrongPasswordError } =
+    await import("@/server/services/account-service");
   const email = `${prefix}@example.com`;
   let userId = "";
 
@@ -42,5 +41,12 @@ describe.skipIf(!hasDb)("account-service（DB使用）", async () => {
     await changePassword(userId, "old12345", "new12345");
     expect(await verifyCredentials({ email, password: "new12345" })).not.toBeNull();
     expect(await verifyCredentials({ email, password: "old12345" })).toBeNull();
+  });
+
+  it("テーマは標準が黄色（light）で、深緑（dark）に切り替えて保存できる", async () => {
+    expect(await getTheme(userId)).toBe("light");
+    await updateTheme(userId, "dark");
+    expect(await getTheme(userId)).toBe("dark");
+    expect((await getAccount(userId)).theme).toBe("dark");
   });
 });

@@ -474,3 +474,20 @@ body::after {
   transform: rotateY(-10deg);
   transition: transform 0.25s ease-out;
 }
+
+/* テーマによって出し分ける部品（手描きロゴの黒／白など） */
+.only-dark {
+  display: none;
+}
+[data-theme="dark"] .only-dark {
+  display: revert;
+}
+[data-theme="dark"] .only-light {
+  display: none;
+}
+
+/* 深緑のテーマでは、紙の上のボタンが紙と同じ色になって見えなくなるので、深緑で塗る */
+[data-theme="dark"] .paper-card .btn-primary {
+  background: var(--desk-deep);
+  color: var(--paper);
+}

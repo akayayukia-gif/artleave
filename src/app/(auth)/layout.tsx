@@ -61,7 +61,15 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
               width={1290}
               height={572}
               priority
-              className="h-28 w-auto -rotate-2"
+              className="only-light h-28 w-auto -rotate-2"
+            />
+            <Image
+              src="/brand/logo-white.png"
+              alt="Artリーブ"
+              width={1290}
+              height={572}
+              priority
+              className="only-dark h-28 w-auto -rotate-2"
             />
           </p>
           <p className="heading-film text-[clamp(2.2rem,5.6vw,5.2rem)]">

@@ -1,9 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { isTheme } from "@/lib/theme";
 import { displayNameUpdateSchema, passwordChangeSchema } from "@/schemas/auth";
 import { getCurrentUser } from "@/server/dal";
-import { changePassword, updateDisplayName, WrongPasswordError } from "@/server/services/account-service";
+import {
+  changePassword,
+  updateDisplayName,
+  updateTheme,
+  WrongPasswordError,
+} from "@/server/services/account-service";
 
 export type SettingsState = {
   fieldErrors?: Record<string, string[] | undefined>;
@@ -43,4 +49,11 @@ export async function savePassword(_prev: SettingsState, formData: FormData): Pr
     throw e;
   }
   return { saved: "パスワードを変更しました。次のログインから新しいパスワードを使います。" };
+}
+
+/** テーマを保存する。画面への反映はブラウザ側で先に済ませている */
+export async function saveTheme(theme: string): Promise<void> {
+  const user = await getCurrentUser();
+  if (!isTheme(theme)) return;
+  await updateTheme(user.id, theme);
 }

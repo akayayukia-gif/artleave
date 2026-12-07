@@ -22,7 +22,7 @@ export class LoginLockedError extends Error {
   }
 }
 
-/** 新規登録（F-01）。ユーザーと初期設定（ダークテーマ）を同時に作る */
+/** 新規登録（F-01）。ユーザーと初期設定（黄色の標準テーマ）を同時に作る */
 export async function registerUser(input: SignupInput): Promise<AuthUser> {
   const passwordHash = await hash(input.password, ARGON2_OPTIONS);
   try {
@@ -31,7 +31,7 @@ export async function registerUser(input: SignupInput): Promise<AuthUser> {
         email: input.email,
         passwordHash,
         displayName: input.displayName,
-        settings: { create: { theme: "dark" } },
+        settings: { create: { theme: "light" } },
       },
       select: { id: true, email: true, displayName: true },
     });
