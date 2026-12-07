@@ -173,7 +173,7 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 ```json
 { "id": "6f1c...", "email": "user@example.com", "displayName": "あかや" }
 ```
-作成と同時に`user_settings`（theme=dark）を作成し、ログイン状態にする。
+作成と同時に`user_settings`（theme=light）を作成し、ログイン状態にする。
 
 #### A04 POST /auth/password-reset/request
 
@@ -473,7 +473,7 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 
 ### 4.10 設定（F-12）
 
-S02 PATCH /settings：`{ "theme": "light" }` 値は dark／light（将来追加分も同じ項目で扱う）。
+S02 PATCH /settings：`{ "theme": "light" }` 値は light（黄色ポップ、標準）／dark（深緑のフィルム）。
 
 ---
 

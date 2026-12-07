@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,9 +9,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // テーマ切替（F-12）を実装するまでは、黄色の標準テーマ（light）に固定
-    <html lang="ja" data-theme="light" className="h-full">
+    // 標準は黄色のテーマ（light）。選んだテーマは描画の前にスクリプトで当てるので、属性の食い違いは警告しない
+    <html lang="ja" data-theme="light" className="h-full" suppressHydrationWarning>
       <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: 固定の文字列だけを埋め込む */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {/* 見出しの明朝と本文のゴシック。読み込めない環境では端末のフォントで表示する */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
