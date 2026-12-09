@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GlobalNav } from "@/components/global-nav";
+import { TutorialGate } from "@/components/tutorial/tutorial-gate";
 import { UserMenu } from "@/components/user-menu";
 
 // ログイン後の画面の共通レイアウト（画面設計書 2. 共通レイアウト、Figma 案A）
@@ -31,6 +32,10 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-8">{children}</main>
+      {/* 初回チュートリアル（終えた人には何も出さない） */}
+      <Suspense fallback={null}>
+        <TutorialGate />
+      </Suspense>
     </div>
   );
 }
