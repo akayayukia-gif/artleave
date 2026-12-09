@@ -41,6 +41,10 @@ model UserSetting {
   userId             String     @id @map("user_id") @db.Uuid
   theme              String     @default("light") @db.VarChar(20)
   sidebarCharacterId String?    @map("sidebar_character_id") @db.Uuid
+  /// チュートリアルを終えた（またはとばした）日時。null のあいだは初回のチュートリアルを出す
+  tutorialDoneAt     DateTime?  @map("tutorial_done_at") @db.Timestamptz
+  /// チュートリアル用に入れたサンプルのID（{ characterId, tagId, termIds }）。終わったら消す
+  tutorialSample     Json?      @map("tutorial_sample")
   updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz
   user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   sidebarCharacter   Character? @relation("SidebarCharacter", fields: [sidebarCharacterId], references: [id], onDelete: SetNull)

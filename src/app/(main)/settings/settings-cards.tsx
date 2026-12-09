@@ -2,6 +2,7 @@
 
 import { type ReactNode, useActionState, useState, useTransition } from "react";
 import { logout } from "@/app/(auth)/actions";
+import { restartTutorialAction } from "@/components/tutorial/actions";
 import { applyTheme, type Theme } from "@/lib/theme";
 import { type SettingsState, saveDisplayName, savePassword, saveTheme } from "./actions";
 
@@ -151,6 +152,16 @@ export function LogoutCard({ email }: { email: string }) {
           ログアウト　→
         </button>
       </form>
+      <div className="mt-6 border-t border-ink/20 pt-4">
+        <p className="text-sm">
+          使い方をもう一度見たいときは、サンプル入りのチュートリアルを最初から見られます。
+        </p>
+        <form action={restartTutorialAction} className="mt-3">
+          <button type="submit" className="btn-secondary">
+            チュートリアルをもう一度見る
+          </button>
+        </form>
+      </div>
     </Card>
   );
 }
