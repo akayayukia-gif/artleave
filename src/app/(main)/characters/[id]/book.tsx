@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IllustrationManager } from "@/components/illustration-manager";
+import { PaletteEditor } from "@/components/palette-editor";
 import { PortraitPlaceholder } from "@/components/polaroid";
 import { ReferenceBoards } from "./reference-boards";
 
@@ -61,6 +62,7 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
   const [intro, setIntro] = useState<"pending" | "closed" | "riffle" | "done">("pending");
   const [toast, setToast] = useState<string>();
   const [managing, setManaging] = useState(false);
+  const [editingPalette, setEditingPalette] = useState(false);
   const leafRef = useRef<HTMLDivElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
@@ -280,6 +282,21 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
         </div>
       </div>
 
+      <PaletteEditor
+        characterId={current.id}
+        characterName={current.name}
+        illustrations={current.illustrations}
+        open={editingPalette}
+        onClose={async (changed) => {
+          setEditingPalette(false);
+          if (!changed) return;
+          const c = await load(current.id, true);
+          if (!c) return;
+          setLeft((l) => (l.id === c.id ? c : l));
+          setRight((r) => (r.c.id === c.id ? { ...r, c } : r));
+        }}
+      />
+
       <IllustrationManager
         characterId={current.id}
         characterName={current.name}
@@ -330,7 +347,13 @@ export function Book({ initial, order }: { initial: BookCharacter; order: { id: 
             <LeftPage c={left} no={noOf(left)} />
           </div>
           <div className="book-page is-right">
-            <RightPage c={right.c} tab={right.tab} no={noOf(right.c)} onCopy={setToast} />
+            <RightPage
+              c={right.c}
+              tab={right.tab}
+              no={noOf(right.c)}
+              onCopy={setToast}
+              onEditPalette={() => setEditingPalette(true)}
+            />
           </div>
 
           {(intro === "riffle" || intro === "closed") && (
@@ -543,11 +566,13 @@ function RightPage({
   tab,
   no,
   onCopy,
+  onEditPalette,
 }: {
   c: BookCharacter;
   tab: Tab;
   no: number;
   onCopy?: (message: string) => void;
+  onEditPalette?: () => void;
 }) {
   const meta = [c.species, c.faction, c.age && (/\d$/.test(c.age) ? `${c.age}歳` : c.age)]
     .filter(Boolean)
@@ -609,9 +634,7 @@ function RightPage({
       {tab === "palette" && (
         <Section title="カラーパレット">
           {c.paletteColors.length === 0 ? (
-            <span className="text-ink-muted">
-              まだ色が登録されていません（カラーパレット F-08 で追加予定）。
-            </span>
+            <span className="text-ink-muted">まだ色が登録されていません。</span>
           ) : (
             <span className="flex flex-wrap gap-3.5 pt-1">
               {c.paletteColors.map((p, i) => (
@@ -632,6 +655,17 @@ function RightPage({
                   <code className="text-[0.65rem] text-ink-muted">{p.hex}</code>
                 </button>
               ))}
+            </span>
+          )}
+          {onEditPalette && (
+            <span className="mt-3 block">
+              <button
+                type="button"
+                onClick={onEditPalette}
+                className="font-sans text-sm font-bold text-ok hover:underline"
+              >
+                ＋ 色を編集する（絵から色をひろえます）
+              </button>
             </span>
           )}
         </Section>
