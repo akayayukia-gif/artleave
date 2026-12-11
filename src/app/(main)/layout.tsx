@@ -11,7 +11,8 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <header className="sticky top-0 z-30 border-b-4 border-header-line bg-header backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-8">
+        {/* 狭い画面：1段目にロゴとログアウト、2段目にメニューを折り返して全部見せる */}
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 pt-2 pb-1.5 sm:px-8 md:h-16 md:flex-nowrap md:py-0">
           <Link href="/" className="shrink-0">
             <Image
               src="/brand/logo-white.png"
