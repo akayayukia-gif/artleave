@@ -11,6 +11,7 @@ type Item = {
   id: string;
   kindLabel: string;
   caption: string | null;
+  drawnOn: string | null;
   isMain: boolean;
   thumbUrl: string;
   width: number;
@@ -409,6 +410,22 @@ export function IllustrationManager({
                 }}
                 className="mt-2 w-full border-0 border-b-[1.5px] border-ink bg-transparent px-0 py-1 text-sm text-ink outline-none placeholder:text-ink-muted/60 focus:border-ok"
               />
+              <label className="mt-2 flex items-center gap-2 text-[0.7rem] text-ink-muted">
+                描いた日
+                <input
+                  type="date"
+                  defaultValue={it.drawnOn ?? ""}
+                  max={new Date().toISOString().slice(0, 10)}
+                  onBlur={(e) => {
+                    const v = e.currentTarget.value || null;
+                    if (v !== it.drawnOn) {
+                      setItems((l) => l?.map((x) => (x.id === it.id ? { ...x, drawnOn: v } : x)) ?? l);
+                      void patch(it.id, { drawnOn: v });
+                    }
+                  }}
+                  className="min-w-0 flex-1 border-0 border-b-[1.5px] border-ink bg-transparent px-0 py-0.5 text-xs text-ink outline-none focus:border-ok"
+                />
+              </label>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"

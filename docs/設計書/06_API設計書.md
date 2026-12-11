@@ -109,11 +109,7 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 | W03 | GET | /terms/{id} | 用語詳細 | F-05 | ○ |
 | W04 | PATCH | /terms/{id} | 用語更新（親・並び順変更を含む） | F-05 | ○ |
 | W05 | DELETE | /terms/{id} | 用語削除 | F-05 | ○ |
-| E01 | GET | /episodes | エピソード一覧 | F-06 | ○ |
-| E02 | POST | /episodes | エピソード作成 | F-06 | ○ |
-| E03 | GET | /episodes/{id} | エピソード詳細 | F-06 | ○ |
-| E04 | PATCH | /episodes/{id} | エピソード更新 | F-06 | ○ |
-| E05 | DELETE | /episodes/{id} | エピソード削除 | F-06 | ○ |
+| J01 | GET | /journey | 絵の軌跡（描いた日の順のイラスト一覧） | F-06 | ○ |
 | R01 | GET | /relationship-map | 相関図データ（ノード＋エッジ） | F-07 | ○ |
 | R02 | POST | /relationships | 関係の追加 | F-07 | ○ |
 | R03 | PATCH | /relationships/{id} | 関係の更新 | F-07 | ○ |
@@ -271,7 +267,6 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
   ],
   "paletteColors": [{ "id": "p1...", "name": "髪", "hex": "#C9D6FF", "usage": "hair" }],
   "hasMannequin": true,
-  "episodeCount": 4,
   "createdAt": "...", "updatedAt": "..."
 }
 ```
@@ -340,7 +335,7 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 
 #### W03 GET /terms/{id}
 
-用語の内容に加え、`parent`（パンくず表示用の祖先一覧）、`children`、`characters`（関連キャラ）、`episodes`（関連エピソード）を返す。
+用語の内容に加え、`parent`（パンくず表示用の祖先一覧）、`children`、`characters`（関連キャラ）を返す。
 
 #### W05 DELETE /terms/{id}
 
@@ -348,28 +343,23 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 
 ---
 
-### 4.5 エピソード（F-06）
+### 4.5 絵の軌跡（F-06）
 
-#### E01 GET /episodes
+#### J01 GET /journey
 
 | クエリ | 説明 |
 |---|---|
-| characterId | このキャラが関わるエピソードのみ |
-| termId | この用語が関わるエピソードのみ |
-| order | `story`（作中時系列順、既定）／`created`（作成順） |
-
-#### E02 POST /episodes ／ E04 PATCH /episodes/{id}
+| order | `asc`（古い順、既定）／`desc`（新しい順） |
+| characterId | このキャラの絵だけ |
 
 ```json
-{
-  "title": "騎士団入団試験",
-  "body": "……",
-  "storyTimeLabel": "王国暦312年 春",
-  "storyOrder": 312010,
-  "characterIds": ["c1...", "c2..."],
-  "termIds": ["w3..."]
-}
+{ "items": [
+  { "id": "i1...", "date": "2026-10-20", "dated": true, "drawnOn": "2026-10-20", "note": "……",
+    "kindLabel": "立ち絵", "thumbUrl": "...", "displayUrl": "...", "width": 832, "height": 1216,
+    "character": { "id": "c1...", "name": "キャラクター01" } }
+] }
 ```
+`date` は並べるのに使う日（描いた日、空ならアップロード日〈日本時間〉）。描いた日・意識したことの変更は I03 PATCH `/illustrations/{id}` に `drawnOn`（YYYY-MM-DD または null。未来の日付は不可）、`note`（2000文字まで）を送る。
 
 ---
 
@@ -579,7 +569,7 @@ S02 PATCH /settings：`{ "theme": "light" }` 値は light（黄色ポップ、�
 
 #### Q01 POST /consistency-checks
 
-リクエスト：`{ "targetType": "character", "targetId": "c1..." }`（targetTypeは character／term／episode）
+リクエスト：`{ "targetType": "character", "targetId": "c1..." }`（targetTypeは character／term）
 
 レスポンス：201。`status: "completed"`と指摘の一覧を返す
 

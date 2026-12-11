@@ -26,7 +26,6 @@ model User {
   characters        Character[]
   tags              Tag[]
   terms             Term[]
-  episodes          Episode[]
   relationships     Relationship[]
   histories         ChangeHistory[]
   publicSetting     PublicSetting?
@@ -86,7 +85,6 @@ model Character {
   illustrations    Illustration[]            @relation("CharacterIllustrations")
   tags             CharacterTag[]
   terms            CharacterTerm[]
-  episodes         EpisodeCharacter[]
   relationsFrom    Relationship[]            @relation("RelationFrom")
   relationsTo      Relationship[]            @relation("RelationTo")
   nodePosition     RelationshipNodePosition?
@@ -144,7 +142,6 @@ model Term {
   parent      Term?           @relation("TermTree", fields: [parentId], references: [id], onDelete: Restrict)
   children    Term[]          @relation("TermTree")
   characters  CharacterTerm[]
-  episodes    EpisodeTerm[]
 
   @@index([userId, parentId, sortOrder])
   @@map("terms")
@@ -160,48 +157,6 @@ model CharacterTerm {
   @@id([characterId, termId])
   @@index([termId])
   @@map("character_terms")
-}
-
-// T09 エピソード
-model Episode {
-  id             String             @id @default(uuid()) @db.Uuid
-  userId         String             @map("user_id") @db.Uuid
-  title          String             @db.VarChar(200)
-  body           String?
-  storyTimeLabel String?            @map("story_time_label") @db.VarChar(100)
-  storyOrder     Int?               @map("story_order")
-  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz
-  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  characters     EpisodeCharacter[]
-  terms          EpisodeTerm[]
-
-  @@index([userId, storyOrder])
-  @@map("episodes")
-}
-
-// T10 エピソードキャラクター関連
-model EpisodeCharacter {
-  episodeId   String    @map("episode_id") @db.Uuid
-  characterId String    @map("character_id") @db.Uuid
-  episode     Episode   @relation(fields: [episodeId], references: [id], onDelete: Cascade)
-  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
-
-  @@id([episodeId, characterId])
-  @@index([characterId])
-  @@map("episode_characters")
-}
-
-// T11 エピソード用語関連
-model EpisodeTerm {
-  episodeId String  @map("episode_id") @db.Uuid
-  termId    String  @map("term_id") @db.Uuid
-  episode   Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
-  term      Term    @relation(fields: [termId], references: [id], onDelete: Cascade)
-
-  @@id([episodeId, termId])
-  @@index([termId])
-  @@map("episode_terms")
 }
 
 // T12 相関関係
@@ -243,6 +198,10 @@ model Illustration {
   characterId  String     @map("character_id") @db.Uuid
   kindLabel    String     @map("kind_label") @db.VarChar(50)
   caption      String?    @db.VarChar(200)
+  /// 描いた日（絵の軌跡で並べる。空ならアップロード日で並べる）
+  drawnOn      DateTime?  @map("drawn_on") @db.Date
+  /// そのとき意識したこと（絵の軌跡のメモ）
+  note         String?    @db.VarChar(2000)
   originalPath String     @map("original_path") @db.VarChar(500)
   displayPath  String     @map("display_path") @db.VarChar(500)
   thumbPath    String     @map("thumb_path") @db.VarChar(500)
@@ -257,6 +216,7 @@ model Illustration {
   mainOf       Character? @relation("MainIllustration")
 
   @@index([characterId, sortOrder])
+  @@index([drawnOn])
   @@map("illustrations")
 }
 

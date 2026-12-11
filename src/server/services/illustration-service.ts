@@ -24,6 +24,10 @@ export type Illustration = {
   characterId: string;
   kindLabel: string;
   caption: string | null;
+  /** 描いた日（YYYY-MM-DD） */
+  drawnOn: string | null;
+  /** そのとき意識したこと */
+  note: string | null;
   width: number;
   height: number;
   fileSize: number;
@@ -46,6 +50,8 @@ const select = {
   characterId: true,
   kindLabel: true,
   caption: true,
+  drawnOn: true,
+  note: true,
   width: true,
   height: true,
   fileSize: true,
@@ -58,9 +64,10 @@ const select = {
 
 type Row = Prisma.IllustrationGetPayload<{ select: typeof select }>;
 
-function toIllustration({ mainOf, ...r }: Row): Illustration {
+function toIllustration({ mainOf, drawnOn, ...r }: Row): Illustration {
   return {
     ...r,
+    drawnOn: drawnOn ? drawnOn.toISOString().slice(0, 10) : null,
     isMain: mainOf !== null,
     thumbUrl: illustrationFileUrl(r.id, "thumb", r.updatedAt),
     displayUrl: illustrationFileUrl(r.id, "display", r.updatedAt),
@@ -213,6 +220,9 @@ export async function updateIllustration(
     const data: Prisma.IllustrationUpdateInput = {};
     if (input.kindLabel !== undefined) data.kindLabel = input.kindLabel;
     if (input.caption !== undefined) data.caption = input.caption;
+    if (input.drawnOn !== undefined)
+      data.drawnOn = input.drawnOn ? new Date(`${input.drawnOn}T00:00:00Z`) : null;
+    if (input.note !== undefined) data.note = input.note;
     if (Object.keys(data).length) await tx.illustration.update({ where: { id }, data });
 
     if (input.sortOrder !== undefined) {

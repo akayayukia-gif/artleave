@@ -38,7 +38,6 @@ export type TermDetail = {
   ancestors: { id: string; name: string }[];
   children: { id: string; name: string }[];
   characters: TermCharacter[];
-  episodes: { id: string; title: string }[];
   createdAt: Date;
   updatedAt: Date;
 };
@@ -153,7 +152,7 @@ export async function listTermTree(userId: string): Promise<{ items: TermNode[];
   return { items: strip(roots), total: rows.length };
 }
 
-/** W03 詳細。パンくず用の祖先、下の階層、関連キャラ（絵つき）、関連エピソード */
+/** W03 詳細。パンくず用の祖先、下の階層、関連キャラ（絵つき） */
 export async function getTerm(userId: string, id: string): Promise<TermDetail> {
   if (!isUuid(id)) throw new NotFoundError(NOT_FOUND);
   const t = await db.term.findFirst({
@@ -173,7 +172,6 @@ export async function getTerm(userId: string, id: string): Promise<TermDetail> {
           },
         },
       },
-      episodes: { select: { episode: { select: { id: true, title: true, storyOrder: true } } } },
     },
   });
   if (!t) throw new NotFoundError(NOT_FOUND);
@@ -209,10 +207,6 @@ export async function getTerm(userId: string, id: string): Promise<TermDetail> {
           : null,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, "ja")),
-    episodes: t.episodes
-      .map((e) => e.episode)
-      .sort((a, b) => (a.storyOrder ?? Number.MAX_SAFE_INTEGER) - (b.storyOrder ?? Number.MAX_SAFE_INTEGER))
-      .map(({ id, title }) => ({ id, title })),
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
   };
@@ -312,7 +306,7 @@ export async function updateTerm(userId: string, id: string, input: TermUpdateIn
   return getTerm(userId, id);
 }
 
-/** W05 削除。下の階層に用語があれば 409。キャラ・エピソードとの紐づけは外れる */
+/** W05 削除。下の階層に用語があれば 409。キャラとの紐づけは外れる */
 export async function deleteTerm(userId: string, id: string): Promise<void> {
   await db.$transaction(async (tx) => {
     const current = await owned(tx, userId, id);

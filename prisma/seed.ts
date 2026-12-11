@@ -138,18 +138,6 @@ async function main() {
     },
   });
 
-  await db.episode.create({
-    data: {
-      userId: user.id,
-      title: "騎士団入団試験",
-      body: "リリアとガイが初めて剣を交えた日。",
-      storyTimeLabel: "王国暦312年 春",
-      storyOrder: 312010,
-      characters: { create: [{ characterId: lilia.id }, { characterId: gai.id }] },
-      terms: { create: [{ termId: order.id }] },
-    },
-  });
-
   console.log(`サンプルデータを作成しました（ログイン: ${DEMO_EMAIL} / ${DEMO_PASSWORD}）`);
 }
 
