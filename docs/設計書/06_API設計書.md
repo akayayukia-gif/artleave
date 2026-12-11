@@ -369,22 +369,21 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 
 | クエリ | 説明 |
 |---|---|
-| characterIds | 表示するキャラを限定（省略時は全キャラ） |
-| tagId | このタグのキャラだけを表示 |
+| tagId | このタグのキャラだけを表示（省略時は全キャラ） |
 
 ```json
 {
   "nodes": [
-    { "id": "c1...", "name": "リリア", "thumbnailUrl": "...", "position": { "x": 120, "y": 80 } },
-    { "id": "c2...", "name": "ガイ", "thumbnailUrl": "...", "position": null }
+    { "id": "c1...", "name": "キャラクター01", "thumbnailUrl": "...", "position": { "x": 120, "y": 80 } },
+    { "id": "c2...", "name": "キャラクター02", "thumbnailUrl": null, "position": null }
   ],
   "edges": [
     { "id": "r1...", "from": "c1...", "to": "c2...", "relationType": "rival",
-      "label": "ライバル", "isBidirectional": true }
+      "label": "ライバル", "isBidirectional": true, "note": null }
   ]
 }
 ```
-`position`がnullのノードは画面側で自動レイアウトする。
+`position`がnullのノードは画面側で自動レイアウトする。`edges`は、表示しているキャラどうしの関係だけを返す。`relationType`は family／friend／lover／rival／enemy／other。
 
 #### R02 POST /relationships
 
@@ -392,14 +391,22 @@ Next.jsのRoute Handlersで提供するREST APIを定義する。画面からの
 { "fromCharacterId": "c1...", "toCharacterId": "c2...", "relationType": "rival",
   "label": "ライバル", "isBidirectional": true, "note": "" }
 ```
-起点と終点が同じなら400、同じ組み合わせ・同じラベルの関係があれば409。
+`label`は1〜50文字、`note`は2000文字まで。起点と終点が同じなら400、自分のキャラでなければ400、同じ組み合わせ・同じラベルの関係があれば409。成功は201で、R01のedgeと同じ形を返す。
+
+#### R03 PATCH /relationships/{id}
+
+R02の`relationType`／`label`／`isBidirectional`／`note`のうち変えるものだけを送る（空のときは400）。起点・終点は変えられない。他人の関係は404、ラベルがぶつかれば409。
+
+#### R04 DELETE /relationships/{id}
+
+関係（糸）を削除する。204。他人の関係は404。
 
 #### R05 PUT /relationship-map/positions
 
 ```json
 { "positions": [ { "characterId": "c1...", "x": 120, "y": 80 } ] }
 ```
-ドラッグ終了時にまとめて保存する（変更履歴には記録しない）。
+ドラッグを離したとき・「きれいに並べる」のときに送る（1〜500件、座標は整数に丸める。変更履歴には記録しない）。204。自分のキャラでなければ400。
 
 ---
 
