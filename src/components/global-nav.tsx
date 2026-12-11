@@ -26,8 +26,8 @@ function CurrentNav() {
 
 function NavList({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="メインメニュー" className="min-w-0 flex-1">
-      <ul className="flex gap-6 overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label="メインメニュー" className="order-last w-full min-w-0 md:order-none md:w-auto md:flex-1">
+      <ul className="grid grid-cols-4 gap-x-2 sm:flex sm:flex-wrap sm:gap-x-5 md:flex-nowrap md:gap-x-6 md:overflow-x-auto md:[scrollbar-width:none]">
         {NAV_ITEMS.map((item) => {
           const active =
             pathname !== null &&
@@ -39,7 +39,7 @@ function NavList({ pathname }: { pathname: string | null }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="block border-b-4 border-transparent py-1 text-sm whitespace-nowrap text-header-muted transition hover:text-header-text aria-[current=page]:border-green aria-[current=page]:font-bold aria-[current=page]:text-header-logo"
+                className="block border-b-4 border-transparent py-1 text-center text-sm sm:text-left whitespace-nowrap text-header-muted transition hover:text-header-text aria-[current=page]:border-green aria-[current=page]:font-bold aria-[current=page]:text-header-logo"
               >
                 {item.label}
               </Link>

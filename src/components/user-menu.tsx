@@ -8,7 +8,7 @@ export async function UserMenu() {
   const user = await getCurrentUser();
   const theme = await getTheme(user.id);
   return (
-    <div className="flex items-center gap-4 text-sm whitespace-nowrap">
+    <div className="ml-auto flex items-center gap-4 text-sm whitespace-nowrap md:ml-0">
       <ThemeSync theme={theme} />
       <span className="hidden text-header-muted sm:inline">{user.displayName}</span>
       <form action={logout}>
