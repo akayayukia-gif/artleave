@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 export const NAV_ITEMS = [
   { href: "/", label: "図鑑" },
   { href: "/terms", label: "世界観" },
-  { href: "/episodes", label: "エピソード" },
+  { href: "/journey", label: "軌跡" },
   { href: "/relationships", label: "相関図" },
   { href: "/tags", label: "タグ" },
   { href: "/boards", label: "資料" },

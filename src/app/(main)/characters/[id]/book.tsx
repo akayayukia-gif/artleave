@@ -31,7 +31,6 @@ export type BookCharacter = {
     displayUrl: string;
   }[];
   paletteColors: { id: string; name: string | null; hex: string; usage: string }[];
-  episodeCount: number;
   createdAt: string | Date;
   updatedAt: string | Date;
 };

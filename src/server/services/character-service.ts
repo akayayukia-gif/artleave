@@ -46,7 +46,6 @@ export type CharacterDetail = {
     displayUrl: string;
   }[];
   paletteColors: { id: string; name: string | null; hex: string; usage: string }[];
-  episodeCount: number;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -64,7 +63,6 @@ const detailInclude = {
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     select: { id: true, name: true, hex: true, usage: true },
   },
-  _count: { select: { episodes: true } },
 } satisfies Prisma.CharacterInclude;
 
 type CharacterWithDetail = Prisma.CharacterGetPayload<{ include: typeof detailInclude }>;
@@ -88,7 +86,6 @@ function toDetail(c: CharacterWithDetail): CharacterDetail {
       displayUrl: illustrationFileUrl(i.id, "display", updatedAt),
     })),
     paletteColors: c.paletteColors,
-    episodeCount: c._count.episodes,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   };
