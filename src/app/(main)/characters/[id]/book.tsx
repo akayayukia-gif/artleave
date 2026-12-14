@@ -5,6 +5,7 @@ import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { IllustrationManager } from "@/components/illustration-manager";
 import { PaletteEditor } from "@/components/palette-editor";
 import { PortraitPlaceholder } from "@/components/polaroid";
+import { type PaletteUsage, USAGE_LABEL } from "@/schemas/palette";
 import { ReferenceBoards } from "./reference-boards";
 
 // SC-11 キャラクター詳細（鑑賞モード）。図鑑の見開き1ページとして表示する（画面設計書 SC-11「本の演出」）。
@@ -642,15 +643,21 @@ function RightPage({
                   type="button"
                   onClick={() => {
                     navigator.clipboard?.writeText(p.hex).then(
-                      () => onCopy?.(`${p.hex}（${p.name ?? p.usage}）をコピーしました`),
-                      () => onCopy?.(`${p.hex}（${p.name ?? p.usage}）`),
+                      () =>
+                        onCopy?.(
+                          `${p.hex}（${p.name ?? USAGE_LABEL[p.usage as PaletteUsage] ?? p.usage}）をコピーしました`,
+                        ),
+                      () =>
+                        onCopy?.(`${p.hex}（${p.name ?? USAGE_LABEL[p.usage as PaletteUsage] ?? p.usage}）`),
                     );
                   }}
                   className="sticker-sm bg-paper-2 p-1.5 pb-2 text-left transition hover:-translate-y-0.5"
                   style={{ rotate: `${[1.5, -1.5, 1, -2][i % 4]}deg` }}
                 >
                   <span className="block h-14 w-16" style={{ background: p.hex }} />
-                  <span className="mt-1.5 block font-serif text-xs">{p.name ?? p.usage}</span>
+                  <span className="mt-1.5 block font-serif text-xs">
+                    {p.name ?? USAGE_LABEL[p.usage as PaletteUsage] ?? p.usage}
+                  </span>
                   <code className="text-[0.65rem] text-ink-muted">{p.hex}</code>
                 </button>
               ))}
